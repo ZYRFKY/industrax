@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.vite/
+.env
+.env.*
+!.env.example
+services/mqtt-bridge/.env
+services/mqtt-bridge/dist/
+supabase/.temp/
+supabase/.branches/
+*.local
+*.log
+
+.vercel

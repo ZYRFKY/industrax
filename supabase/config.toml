@@ -1,0 +1,28 @@
+project_id = "replace-with-your-supabase-project-ref"
+
+[functions.ingest-telemetry]
+verify_jwt = false
+
+[functions.ingest-heartbeat]
+verify_jwt = false
+
+[functions.process-command-ack]
+verify_jwt = false
+
+[functions.send-command]
+verify_jwt = true
+
+[functions.register-device]
+verify_jwt = true
+
+[functions.invite-member]
+verify_jwt = true
+
+[functions.send-notifications]
+verify_jwt = false
+
+[functions.command-timeout]
+verify_jwt = false
+
+[functions.health-check]
+verify_jwt = false
