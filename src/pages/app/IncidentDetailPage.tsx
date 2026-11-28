@@ -33,6 +33,7 @@ import { recordActivity } from '@/lib/audit'
 import { fmtAdc, fmtDateTime, fmtRelative } from '@/lib/format'
 import type { IncidentStatus } from '@/lib/types'
 import { cn } from '@/lib/utils'
+import { useLanguage } from '@/providers/LanguageProvider'
 
 const STATUS_LABEL: Record<IncidentStatus, string> = {
   open: 'Open',
@@ -41,7 +42,8 @@ const STATUS_LABEL: Record<IncidentStatus, string> = {
 }
 
 export default function IncidentDetailPage() {
-  useDocumentTitle('Incident detail')
+  const { t } = useLanguage()
+  useDocumentTitle(t('Incident detail'))
   const { id } = useParams<{ id: string }>()
   const { incident, devices, facilities, alerts, isLoading } = useIncidentModel(id)
   const { data: members = [] } = useMembers()
@@ -73,7 +75,7 @@ export default function IncidentDetailPage() {
 
   const save = useMutation({
     mutationFn: async (nextStatus: IncidentStatus = status) => {
-      if (!incident || !profile) throw new Error('No incident selected.')
+       if (!incident || !profile) throw new Error(t('No incident selected.'))
       const now = new Date().toISOString()
       const nextOwner = ownerId === 'unassigned' ? null : members.find((member) => member.userId === ownerId)
       const changed = nextStatus !== incident.status
@@ -84,11 +86,11 @@ export default function IncidentDetailPage() {
               id: `${incident.id}_${Date.now()}`,
               at: now,
               actor: profile.fullName,
-              action: `Status changed to ${STATUS_LABEL[nextStatus]}`,
-              detail:
-                nextStatus === 'resolved'
-                  ? 'Incident closed after operator review. This does not auto-resolve the source alert.'
-                  : 'Incident workflow updated for continued operator response.',
+               action: `Status changed to ${STATUS_LABEL[nextStatus]}`,
+               detail:
+                 nextStatus === 'resolved'
+                    ? 'Incident closed after operator review. This does not auto-resolve the source alert.'
+                    : 'Incident workflow updated for continued operator response.',
             },
           ]
         : incident.timeline
@@ -106,10 +108,10 @@ export default function IncidentDetailPage() {
         organizationId: incident.organizationId,
         actor: profile,
         category: 'alert',
-        message: changed
-          ? `Incident ${nextStatus === 'resolved' ? 'resolved' : 'updated'} — ${incident.reference}`
-          : `Incident notes updated — ${incident.reference}`,
-        detail: `${updated.title}${nextOwner ? ` · owner ${nextOwner.fullName}` : ''}`,
+          message: changed
+             ? `Incident ${nextStatus === 'resolved' ? 'resolved' : 'updated'} — ${incident.reference}`
+             : `Incident notes updated — ${incident.reference}`,
+          detail: `${updated.title}${nextOwner ? ` · owner ${nextOwner.fullName}` : ''}`,
         severity: nextStatus === 'resolved' ? 'info' : incident.severity === 'critical' ? 'critical' : 'warning',
       })
       return updated
@@ -117,11 +119,11 @@ export default function IncidentDetailPage() {
     onSuccess: (updated) => {
       setStatus(updated.status)
       toast({
-        title: updated.status === 'resolved' ? 'Incident resolved' : 'Incident record saved',
-        description:
-          updated.status === 'resolved'
-            ? 'The resolution is recorded. The source alert remains a separate operator workflow.'
-            : 'The incident timeline and audit trail were updated.',
+         title: updated.status === 'resolved' ? t('Incident resolved') : t('Incident record saved'),
+         description:
+           updated.status === 'resolved'
+             ? t('The resolution is recorded. The source alert remains a separate operator workflow.')
+             : t('The incident timeline and audit trail were updated.'),
         variant: 'success',
       })
       void queryClient.invalidateQueries({ queryKey: ['incidents'] })
@@ -130,8 +132,8 @@ export default function IncidentDetailPage() {
     },
     onError: (error) =>
       toast({
-        title: 'Unable to save incident',
-        description: error instanceof Error ? error.message : 'Unexpected error.',
+         title: t('Unable to save incident'),
+         description: error instanceof Error ? t(error.message) : t('Unexpected error.'),
         variant: 'danger',
       }),
   })
@@ -145,7 +147,7 @@ export default function IncidentDetailPage() {
   }, [alert])
 
   if (isLoading) {
-    return <p className="py-20 text-center text-xs text-ink-faint">Loading incident…</p>
+    return <p className="py-20 text-center text-xs text-ink-faint">{t('Loading incident…')}</p>
   }
 
   if (!incident) {
@@ -159,7 +161,7 @@ export default function IncidentDetailPage() {
           action={
             <Button asChild variant="secondary">
               <Link to="/app/history">
-                <ArrowLeft /> Back to event history
+                 <ArrowLeft /> {t('Back to event history')}
               </Link>
             </Button>
           }
@@ -174,13 +176,13 @@ export default function IncidentDetailPage() {
         to="/app/history"
         className="inline-flex items-center gap-1.5 text-[10px] text-ink-faint transition-colors hover:text-ink"
       >
-        <ArrowLeft className="h-3 w-3" /> Event history
+         <ArrowLeft className="h-3 w-3" /> {t('Event history')}
       </Link>
 
       <PageHeader
-        eyebrow={`${incident.reference} · Safety incident`}
-        title={incident.title}
-        description={incident.summary}
+         eyebrow={`${incident.reference} · ${t('Safety incident')}`}
+         title={t(incident.title)}
+         description={t(incident.summary)}
         actions={
           <>
             <SeverityBadge severity={incident.severity === 'critical' ? 'critical' : 'warning'} />
@@ -204,25 +206,25 @@ export default function IncidentDetailPage() {
               {[
                 {
                   icon: ShieldAlert,
-                  label: 'Source alert',
-                  value: alert?.title ?? 'No linked alert',
+                   label: 'Source alert',
+                    value: alert ? t(alert.title) : t('No linked alert'),
                   href: alert ? `/app/alerts?alert=${alert.id}` : undefined,
                 },
                 {
                   icon: UserRound,
-                  label: 'Assigned owner',
-                  value: incident.ownerName ?? 'Unassigned',
+                   label: 'Assigned owner',
+                   value: incident.ownerName ?? t('Unassigned'),
                 },
                 {
                   icon: MapPin,
-                  label: 'Facility',
-                  value: facility?.name ?? 'Unassigned facility',
+                   label: 'Facility',
+                    value: facility ? t(facility.name) : t('Unassigned facility'),
                   href: facility ? `/app/facilities/${facility.id}` : undefined,
                 },
                 {
                   icon: ClipboardCheck,
-                  label: 'Device',
-                  value: device?.name ?? 'No device linked',
+                   label: 'Device',
+                    value: device ? t(device.name) : t('No device linked'),
                   href: device ? `/app/devices/${device.id}` : undefined,
                 },
                 {
@@ -248,7 +250,7 @@ export default function IncidentDetailPage() {
                   <div key={item.label} className="rounded border border-border bg-surface-deep/35 p-3">
                     <div className="flex items-center gap-1.5 text-ink-faint">
                       <Icon className="h-3.5 w-3.5" />
-                      <p className="label-caps">{item.label}</p>
+                     <p className="label-caps">{t(item.label)}</p>
                     </div>
                     <p className="mt-1.5 text-[11px] text-ink">{value}</p>
                   </div>
@@ -264,11 +266,11 @@ export default function IncidentDetailPage() {
               </CardHeader>
               <CardContent className="grid grid-cols-2 gap-px overflow-hidden rounded border border-border bg-border p-0">
                 <div className="bg-surface px-3 py-3">
-                  <p className="label-caps">Reading at detection</p>
+                   <p className="label-caps">{t('Reading at detection')}</p>
                   <p className="mono-readout mt-1 text-lg font-semibold text-danger">{relatedReadout.reading}</p>
                 </div>
                 <div className="bg-surface px-3 py-3">
-                  <p className="label-caps">Configured threshold</p>
+                   <p className="label-caps">{t('Configured threshold')}</p>
                   <p className="mono-readout mt-1 text-lg font-semibold text-warn">{relatedReadout.threshold}</p>
                 </div>
               </CardContent>
@@ -279,13 +281,13 @@ export default function IncidentDetailPage() {
             <CardHeader className="flex-row items-center justify-between">
               <div>
                 <CardTitle>Incident timeline</CardTitle>
-                <p className="mt-1 text-2xs text-ink-faint">Operator and system actions remain immutable history.</p>
+                 <p className="mt-1 text-2xs text-ink-faint">{t('Operator and system actions remain immutable history.')}</p>
               </div>
-              <Badge variant="muted">{incident.timeline.length} events</Badge>
+               <Badge variant="muted">{incident.timeline.length} {t('events')}</Badge>
             </CardHeader>
             <CardContent>
               {incident.timeline.length === 0 ? (
-                <p className="text-xs text-ink-faint">No timeline events recorded.</p>
+                 <p className="text-xs text-ink-faint">{t('No timeline events recorded.')}</p>
               ) : (
                 <ol className="relative space-y-5 border-l border-border pl-5">
                   {[...incident.timeline]
@@ -296,12 +298,12 @@ export default function IncidentDetailPage() {
                           <span className="h-1.5 w-1.5 rounded-full bg-accent" />
                         </span>
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                          <p className="text-[11px] font-medium text-ink">{entry.action}</p>
-                          {index === incident.timeline.length - 1 ? <Badge variant="default">Latest</Badge> : null}
+                           <p className="text-[11px] font-medium text-ink">{t(entry.action)}</p>
+                           {index === incident.timeline.length - 1 ? <Badge variant="default">Latest</Badge> : null}
                         </div>
-                        <p className="mt-1 text-[10px] leading-relaxed text-ink-muted">{entry.detail}</p>
+                         <p className="mt-1 text-[10px] leading-relaxed text-ink-muted">{t(entry.detail)}</p>
                         <p className="mt-1 text-[9px] text-ink-faint">
-                          {entry.actor} · {fmtDateTime(entry.at)}
+                           {t(entry.actor)} · {fmtDateTime(entry.at)}
                         </p>
                       </li>
                     ))}
@@ -315,7 +317,7 @@ export default function IncidentDetailPage() {
           <Card>
             <CardHeader>
               <CardTitle>Response record</CardTitle>
-              <p className="mt-1 text-2xs text-ink-faint">Document what was verified and what happens next.</p>
+               <p className="mt-1 text-2xs text-ink-faint">{t('Document what was verified and what happens next.')}</p>
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
@@ -341,20 +343,20 @@ export default function IncidentDetailPage() {
                 <Label htmlFor="incident-owner">Owner</Label>
                 <Select value={ownerId} onValueChange={setOwnerId} disabled={!canManage || incident.status === 'resolved'}>
                   <SelectTrigger id="incident-owner" className="mt-1.5">
-                    <SelectValue placeholder="Unassigned" />
+                     <SelectValue placeholder={t('Unassigned')} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="unassigned">Unassigned</SelectItem>
+                     <SelectItem value="unassigned">{t('Unassigned')}</SelectItem>
                     {members
                       .filter((member) => member.status === 'active')
                       .map((member) => (
                         <SelectItem key={member.userId} value={member.userId}>
-                          {member.fullName} · {member.role.replace('_', ' ')}
+                           {member.fullName} · {t(member.role.replace('_', ' '))}
                         </SelectItem>
                       ))}
                   </SelectContent>
                 </Select>
-                {owner ? <p className="mt-1 text-[9px] text-ink-faint">Last active {fmtRelative(owner.lastActiveAt)}</p> : null}
+                  {owner ? <p className="mt-1 text-[9px] text-ink-faint">{t('Last active')} {t(fmtRelative(owner.lastActiveAt))}</p> : null}
               </div>
               <div>
                 <Label htmlFor="operator-notes">Operator notes</Label>
@@ -365,7 +367,7 @@ export default function IncidentDetailPage() {
                   value={operatorNotes}
                   onChange={(event) => setOperatorNotes(event.target.value)}
                   disabled={!canManage}
-                  placeholder="Area inspection, personnel contacted, temporary controls…"
+                   placeholder={t('Area inspection, personnel contacted, temporary controls…')}
                 />
               </div>
               <div>
@@ -377,7 +379,7 @@ export default function IncidentDetailPage() {
                   value={rootCause}
                   onChange={(event) => setRootCause(event.target.value)}
                   disabled={!canManage}
-                  placeholder="Pending investigation or confirmed cause…"
+                   placeholder={t('Pending investigation or confirmed cause…')}
                 />
               </div>
               <div>
@@ -389,7 +391,7 @@ export default function IncidentDetailPage() {
                   value={correctiveAction}
                   onChange={(event) => setCorrectiveAction(event.target.value)}
                   disabled={!canManage}
-                  placeholder="Maintenance, process change, retraining or follow-up…"
+                   placeholder={t('Maintenance, process change, retraining or follow-up…')}
                 />
               </div>
               {canManage && incident.status !== 'resolved' ? (
@@ -399,14 +401,14 @@ export default function IncidentDetailPage() {
                     onClick={() => save.mutate(status)}
                     disabled={save.isPending}
                   >
-                    <Save /> {save.isPending ? 'Saving…' : 'Save record'}
+                     <Save /> {save.isPending ? t('Saving…') : t('Save record')}
                   </Button>
                   <Button
                     variant="default"
                     onClick={() => setResolveOpen(true)}
                     disabled={save.isPending}
                   >
-                    <CheckCircle2 /> Resolve incident
+                     <CheckCircle2 /> {t('Resolve incident')}
                   </Button>
                 </div>
               ) : null}
@@ -414,16 +416,14 @@ export default function IncidentDetailPage() {
                 <div className="flex items-start gap-2 rounded border border-safe/25 bg-safe/[0.06] p-3">
                   <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-safe" />
                   <p className="text-[10px] leading-relaxed text-ink-muted">
-                    This incident was closed at {fmtDateTime(incident.closedAt)}. The source alert has its own
-                    acknowledgment and resolution lifecycle.
+                     {t('This incident was closed at {{time}}. The source alert has its own acknowledgment and resolution lifecycle.', { time: fmtDateTime(incident.closedAt) })}
                   </p>
                 </div>
               ) : (
                 <div className="flex items-start gap-2 rounded border border-warn/25 bg-warn/[0.06] p-3">
                   <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warn" />
                   <p className="text-[10px] leading-relaxed text-ink-faint">
-                    A lower sensor reading does not close an incident automatically. Resolve only after the area
-                    and corrective action have been verified.
+                     {t('A lower sensor reading does not close an incident automatically. Resolve only after the area and corrective action have been verified.')}
                   </p>
                 </div>
               )}
@@ -435,10 +435,9 @@ export default function IncidentDetailPage() {
               <div className="flex items-start gap-2">
                 <StatusDot tone={incident.status === 'resolved' ? 'safe' : incident.severity === 'critical' ? 'danger' : 'warning'} />
                 <div>
-                  <p className="text-[11px] font-medium text-ink">Safety boundary</p>
+                   <p className="text-[11px] font-medium text-ink">{t('Safety boundary')}</p>
                   <p className="mt-1 text-[10px] leading-relaxed text-ink-faint">
-                    Local alarm logic, ventilation interlocks and emergency systems remain independent of this
-                    cloud incident workflow.
+                     {t('Local alarm logic, ventilation interlocks and emergency systems remain independent of this cloud incident workflow.')}
                   </p>
                 </div>
               </div>
@@ -450,9 +449,9 @@ export default function IncidentDetailPage() {
       <ConfirmDialog
         open={resolveOpen}
         onOpenChange={setResolveOpen}
-        title="Resolve this incident?"
-        description="Confirm that the area was checked, the cause was addressed or documented, and the response record is complete."
-        confirmLabel="Resolve incident"
+         title={t('Resolve this incident?')}
+         description={t('Confirm that the area was checked, the cause was addressed or documented, and the response record is complete.')}
+         confirmLabel={t('Resolve incident')}
         tone="warning"
         pending={save.isPending}
         onConfirm={() => save.mutate('resolved')}

@@ -25,6 +25,7 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { repository } from '@/iot'
 import { recordActivity } from '@/lib/audit'
 import type { NotificationCategory, NotificationPreferences } from '@/lib/types'
+import { useLanguage } from '@/providers/LanguageProvider'
 
 const CATEGORY_META: Array<{ key: NotificationCategory; label: string; detail: string; critical?: boolean }> = [
   { key: 'gas_warning', label: 'Gas warning', detail: 'Warning threshold events requiring operator review.' },
@@ -55,7 +56,8 @@ const DEFAULT_PREFS = (organizationId: string, userId: string): NotificationPref
 })
 
 export default function NotificationSettingsPage() {
-  useDocumentTitle('Notification settings')
+  const { t } = useLanguage()
+  useDocumentTitle(t('Notification settings'))
   const { profile } = useAuth()
   const { data: remotePrefs, isLoading } = useNotificationPrefs()
   const { toast } = useToast()
@@ -69,7 +71,7 @@ export default function NotificationSettingsPage() {
 
   const mutation = useMutation({
     mutationFn: async () => {
-      if (!prefs || !profile?.organizationId) throw new Error('Notification settings are not loaded.')
+       if (!prefs || !profile?.organizationId) throw new Error(t('Notification settings are not loaded.'))
       const updated = await repository.updateNotificationPreferences(prefs)
       await recordActivity({
         organizationId: profile.organizationId,
@@ -82,14 +84,14 @@ export default function NotificationSettingsPage() {
     },
     onSuccess: (updated) => {
       setPrefs(updated)
-      toast({ title: 'Notification preferences saved', description: 'New alert deliveries use these settings.', variant: 'success' })
+       toast({ title: t('Notification preferences saved'), description: t('New alert deliveries use these settings.'), variant: 'success' })
       void queryClient.invalidateQueries({ queryKey: ['notification-prefs'] })
       void queryClient.invalidateQueries({ queryKey: ['activity'] })
     },
     onError: (error) =>
       toast({
-        title: 'Unable to save notification settings',
-        description: error instanceof Error ? error.message : 'Unexpected error.',
+         title: t('Unable to save notification settings'),
+         description: error instanceof Error ? t(error.message) : t('Unexpected error.'),
         variant: 'danger',
       }),
   })
@@ -99,7 +101,7 @@ export default function NotificationSettingsPage() {
   }
 
   if (!prefs || isLoading) {
-    return <p className="py-20 text-center text-xs text-ink-faint">Loading notification preferences…</p>
+    return <p className="py-20 text-center text-xs text-ink-faint">{t('Loading notification preferences…')}</p>
   }
 
   return (
@@ -117,7 +119,7 @@ export default function NotificationSettingsPage() {
             <SlidersHorizontal className="mt-0.5 h-4 w-4 text-accent" />
             <div>
               <CardTitle>Delivery channels</CardTitle>
-              <p className="mt-1 text-2xs text-ink-faint">Email delivery is server-side in live mode and is not sent from the browser.</p>
+               <p className="mt-1 text-2xs text-ink-faint">{t('Email delivery is server-side in live mode and is not sent from the browser.')}</p>
             </div>
           </div>
         </CardHeader>
@@ -126,21 +128,21 @@ export default function NotificationSettingsPage() {
             <div className="flex items-center gap-2.5">
               <Bell className="h-4 w-4 text-accent" />
               <div>
-                <p className="text-xs font-medium text-ink">In-app notifications</p>
-                <p className="mt-0.5 text-[10px] text-ink-faint">Notification center and critical desktop alerts.</p>
+                 <p className="text-xs font-medium text-ink">{t('In-app notifications')}</p>
+                 <p className="mt-0.5 text-[10px] text-ink-faint">{t('Notification center and critical desktop alerts.')}</p>
               </div>
             </div>
-            <Switch checked={prefs.inApp} onCheckedChange={(checked) => update('inApp', checked)} aria-label="Enable in-app notifications" />
+             <Switch checked={prefs.inApp} onCheckedChange={(checked) => update('inApp', checked)} aria-label={t('Enable in-app notifications')} />
           </div>
           <div className="flex items-center justify-between gap-3 rounded border border-border bg-surface-deep/35 p-3">
             <div className="flex items-center gap-2.5">
               <Mail className="h-4 w-4 text-ink-faint" />
               <div>
-                <p className="text-xs font-medium text-ink">Email notifications</p>
-                <p className="mt-0.5 text-[10px] text-ink-faint">Delivered to your verified account email through a server-side provider.</p>
+                 <p className="text-xs font-medium text-ink">{t('Email notifications')}</p>
+                 <p className="mt-0.5 text-[10px] text-ink-faint">{t('Delivered to your verified account email through a server-side provider.')}</p>
               </div>
             </div>
-            <Switch checked={prefs.email} onCheckedChange={(checked) => update('email', checked)} aria-label="Enable email notifications" />
+             <Switch checked={prefs.email} onCheckedChange={(checked) => update('email', checked)} aria-label={t('Enable email notifications')} />
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
@@ -159,7 +161,7 @@ export default function NotificationSettingsPage() {
             <div className="flex items-end">
               <div className="flex w-full items-start gap-2 rounded border border-border bg-surface-deep/40 p-3">
                 <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warn" />
-                <p className="text-[10px] leading-relaxed text-ink-faint">Email is an additional channel; it never replaces local alarms or the in-app alert record.</p>
+                 <p className="text-[10px] leading-relaxed text-ink-faint">{t('Email is an additional channel; it never replaces local alarms or the in-app alert record.')}</p>
               </div>
             </div>
           </div>
@@ -169,7 +171,7 @@ export default function NotificationSettingsPage() {
       <Card>
         <CardHeader>
           <CardTitle>Event categories</CardTitle>
-          <p className="mt-1 text-2xs text-ink-faint">Categories apply to both enabled delivery channels.</p>
+           <p className="mt-1 text-2xs text-ink-faint">{t('Categories apply to both enabled delivery channels.')}</p>
         </CardHeader>
         <CardContent className="divide-y divide-border/60 p-0">
           {CATEGORY_META.map((entry) => (
@@ -177,14 +179,14 @@ export default function NotificationSettingsPage() {
               <div className="flex min-w-0 items-start gap-2.5">
                 {entry.critical ? <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-danger" /> : <Bell className="mt-0.5 h-4 w-4 shrink-0 text-ink-faint" />}
                 <div className="min-w-0">
-                  <p className="text-xs font-medium text-ink">{entry.label}</p>
-                  <p className="mt-0.5 text-[10px] leading-relaxed text-ink-faint">{entry.detail}</p>
+                   <p className="text-xs font-medium text-ink">{t(entry.label)}</p>
+                   <p className="mt-0.5 text-[10px] leading-relaxed text-ink-faint">{t(entry.detail)}</p>
                 </div>
               </div>
               <Switch
                 checked={prefs.categories[entry.key]}
                 onCheckedChange={(checked) => update('categories', { ...prefs.categories, [entry.key]: checked })}
-                aria-label={`Enable ${entry.label} notifications`}
+                 aria-label={t('Enable {{label}} notifications', { label: t(entry.label) })}
               />
             </div>
           ))}
@@ -197,7 +199,7 @@ export default function NotificationSettingsPage() {
             <Clock3 className="mt-0.5 h-4 w-4 text-accent" />
             <div>
               <CardTitle>Quiet hours</CardTitle>
-              <p className="mt-1 text-2xs text-ink-faint">Quiet hours affect optional notification delivery, not device-local safety response.</p>
+               <p className="mt-1 text-2xs text-ink-faint">{t('Quiet hours affect optional notification delivery, not device-local safety response.')}</p>
             </div>
           </div>
         </CardHeader>
@@ -206,11 +208,11 @@ export default function NotificationSettingsPage() {
             <div className="flex items-center gap-2.5">
               {prefs.quietHoursEnabled ? <BellOff className="h-4 w-4 text-warn" /> : <Bell className="h-4 w-4 text-ink-faint" />}
               <div>
-                <p className="text-xs font-medium text-ink">Enable quiet hours</p>
-                <p className="mt-0.5 text-[10px] text-ink-faint">Critical event records are still created immediately.</p>
+                 <p className="text-xs font-medium text-ink">{t('Enable quiet hours')}</p>
+                 <p className="mt-0.5 text-[10px] text-ink-faint">{t('Critical event records are still created immediately.')}</p>
               </div>
             </div>
-            <Switch checked={prefs.quietHoursEnabled} onCheckedChange={(checked) => update('quietHoursEnabled', checked)} aria-label="Enable quiet hours" />
+             <Switch checked={prefs.quietHoursEnabled} onCheckedChange={(checked) => update('quietHoursEnabled', checked)} aria-label={t('Enable quiet hours')} />
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
@@ -227,7 +229,7 @@ export default function NotificationSettingsPage() {
 
       <div className="flex items-center justify-end">
         <Button onClick={() => mutation.mutate()} disabled={mutation.isPending}>
-          <Save /> {mutation.isPending ? 'Saving…' : 'Save preferences'}
+           <Save /> {mutation.isPending ? t('Saving…') : t('Save preferences')}
         </Button>
       </div>
     </div>

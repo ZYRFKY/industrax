@@ -25,6 +25,7 @@ import {
 import { FormField } from '@/components/forms/Fields'
 import { useAuth } from '@/providers/AuthProvider'
 import { useToast } from '@/providers/ToastProvider'
+import { useLanguage } from '@/providers/LanguageProvider'
 import { repository } from '@/iot'
 import { recordActivity } from '@/lib/audit'
 import { FACILITY_TYPE_LABEL } from '@/lib/constants'
@@ -72,6 +73,7 @@ export function FacilityFormDialog({
 }) {
   const { profile } = useAuth()
   const { toast } = useToast()
+  const { t } = useLanguage()
   const queryClient = useQueryClient()
   const editing = Boolean(facility)
 
@@ -137,8 +139,8 @@ export function FacilityFormDialog({
     },
     onSuccess: (result) => {
       toast({
-        title: editing ? 'Facility updated' : 'Facility created',
-        description: `${result.name} is available for device assignment.`,
+         title: editing ? t('Facility updated') : t('Facility created'),
+         description: t('{{name}} is available for device assignment.', { name: result.name }),
         variant: 'success',
       })
       void queryClient.invalidateQueries({ queryKey: ['facilities'] })
@@ -146,8 +148,8 @@ export function FacilityFormDialog({
     },
     onError: (error) =>
       toast({
-        title: 'Unable to save facility',
-        description: error instanceof Error ? error.message : 'Unexpected error.',
+         title: t('Unable to save facility'),
+         description: error instanceof Error ? t(error.message) : t('Unexpected error.'),
         variant: 'danger',
       }),
   })
@@ -165,7 +167,7 @@ export function FacilityFormDialog({
             <div>
               <DialogTitle>{editing ? 'Edit facility' : 'Create facility'}</DialogTitle>
               <DialogDescription>
-                Facilities group devices and telemetry by physical area so operators can localize an event.
+                 {t('Facilities group devices and telemetry by physical area so operators can localize an event.')}
               </DialogDescription>
             </div>
           </div>
@@ -174,7 +176,7 @@ export function FacilityFormDialog({
         <form onSubmit={handleSubmit((values) => mutation.mutate(values))} className="space-y-4" noValidate>
           <div className="grid gap-4 sm:grid-cols-[1fr_140px]">
             <FormField label="Facility name" htmlFor="facilityName" error={errors.name?.message}>
-              <Input id="facilityName" placeholder="Packaging Hall" {...register('name')} />
+             <Input id="facilityName" placeholder={t('Packaging Hall')} {...register('name')} />
             </FormField>
             <FormField label="Code" htmlFor="facilityCode" error={errors.code?.message}>
               <Input id="facilityCode" placeholder="PKG-01" className="font-mono uppercase" {...register('code')} />
@@ -197,14 +199,14 @@ export function FacilityFormDialog({
           </FormField>
 
           <FormField label="Location" htmlFor="facilityLocation" error={errors.location?.message}>
-            <Input id="facilityLocation" placeholder="Building 4 · East wing" {...register('location')} />
+             <Input id="facilityLocation" placeholder={t('Building 4 · East wing')} {...register('location')} />
           </FormField>
 
           <FormField label="Description" htmlFor="facilityDescription" error={errors.description?.message}>
             <Textarea
               id="facilityDescription"
               rows={3}
-              placeholder="Processes, hazards and access restrictions relevant to gas monitoring."
+               placeholder={t('Processes, hazards and access restrictions relevant to gas monitoring.')}
               {...register('description')}
             />
           </FormField>

@@ -1,5 +1,6 @@
 import { AlertTriangle, CheckCircle2, Info, ShieldAlert } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useLanguage } from '@/providers/LanguageProvider'
 
 const STYLES = {
   info: 'border-accent/25 bg-accent/[0.07] text-ink',
@@ -34,14 +35,15 @@ export function Alert({
   children?: React.ReactNode
   className?: string
   action?: React.ReactNode
-}) {
+  }) {
   const Icon = ICONS[variant]
+  const { t } = useLanguage()
   return (
     <div role="alert" className={cn('flex items-start gap-3 rounded-md border p-3.5', STYLES[variant], className)}>
       <Icon className={cn('mt-0.5 h-4 w-4 shrink-0', ICON_COLORS[variant])} />
       <div className="min-w-0 flex-1">
-        {title ? <p className="text-xs font-semibold text-ink">{title}</p> : null}
-        {children ? <div className="mt-1 text-xs leading-relaxed text-ink-muted">{children}</div> : null}
+        {title ? <p className="text-xs font-semibold text-ink">{t(title)}</p> : null}
+        {children ? <div className="mt-1 text-xs leading-relaxed text-ink-muted">{typeof children === 'string' ? t(children) : children}</div> : null}
       </div>
       {action}
     </div>

@@ -5,6 +5,7 @@ import { ConditionBadge, DeviceStatusBadge, SourceBadge } from './StatusBadge'
 import { fmtAdc, fmtRelative } from '@/lib/format'
 import type { DeviceWithFacility } from '@/lib/types'
 import { cn } from '@/lib/utils'
+import { useLanguage } from '@/providers/LanguageProvider'
 
 export function DeviceTable({
   devices,
@@ -15,19 +16,20 @@ export function DeviceTable({
   compact?: boolean
   emptyMessage?: string
 }) {
+  const { t } = useLanguage()
   if (devices.length === 0) {
-    return <p className="px-3 py-8 text-center text-xs text-ink-faint">{emptyMessage}</p>
+    return <p className="px-3 py-8 text-center text-xs text-ink-faint">{t(emptyMessage)}</p>
   }
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Device</TableHead>
-          {!compact ? <TableHead className="hidden md:table-cell">Facility</TableHead> : null}
-          <TableHead>Connection</TableHead>
-          <TableHead className="hidden sm:table-cell">Last heartbeat</TableHead>
-          <TableHead>Raw ADC</TableHead>
-          <TableHead>Gas state</TableHead>
+           <TableHead>{t('Device')}</TableHead>
+           {!compact ? <TableHead className="hidden md:table-cell">{t('Facility')}</TableHead> : null}
+           <TableHead>{t('Connection')}</TableHead>
+           <TableHead className="hidden sm:table-cell">{t('Last heartbeat')}</TableHead>
+           <TableHead>{t('Raw ADC')}</TableHead>
+           <TableHead>{t('Gas state')}</TableHead>
           <TableHead className="w-8" />
         </TableRow>
       </TableHeader>
@@ -38,7 +40,7 @@ export function DeviceTable({
               <Link to={`/app/devices/${device.id}`} className="block min-w-0">
                 <span className="flex items-center gap-1.5">
                   <span className="truncate text-xs font-medium text-ink group-hover:text-accent">
-                    {device.name}
+                    {t(device.name)}
                   </span>
                   {device.latestReading?.source === 'demo' ? <SourceBadge source="demo" /> : null}
                 </span>
@@ -48,7 +50,7 @@ export function DeviceTable({
                     <>
                       <span className="text-border-strong">·</span>
                       <MapPin className="h-2.5 w-2.5" />
-                      <span className="truncate">{device.location || 'Unassigned location'}</span>
+                      <span className="truncate">{device.location ? t(device.location) : t('Unassigned location')}</span>
                     </>
                   ) : null}
                 </span>
@@ -56,14 +58,14 @@ export function DeviceTable({
             </TableCell>
             {!compact ? (
               <TableCell className="hidden md:table-cell">
-                <span className="text-xs text-ink-muted">{device.facilityName ?? 'Unassigned'}</span>
+                  <span className="text-xs text-ink-muted">{device.facilityName ? t(device.facilityName) : t('Unassigned')}</span>
               </TableCell>
             ) : null}
             <TableCell>
               <DeviceStatusBadge status={device.status} />
             </TableCell>
             <TableCell className="hidden sm:table-cell">
-              <span className="font-mono text-[10px] text-ink-muted">{fmtRelative(device.lastHeartbeat)}</span>
+               <span className="font-mono text-[10px] text-ink-muted">{t(fmtRelative(device.lastHeartbeat))}</span>
             </TableCell>
             <TableCell>
               <span
@@ -78,7 +80,7 @@ export function DeviceTable({
                 {fmtAdc(device.latestReading?.rawAdc ?? null)}
               </span>
               {device.latestReading?.calibrationStatus !== 'calibrated' ? (
-                <span className="ml-1 text-[9px] uppercase tracking-label text-ink-faint">raw</span>
+                 <span className="ml-1 text-[9px] uppercase tracking-label text-ink-faint">{t('raw')}</span>
               ) : null}
             </TableCell>
             <TableCell>
@@ -87,7 +89,7 @@ export function DeviceTable({
             <TableCell>
               <Link
                 to={`/app/devices/${device.id}`}
-                aria-label={`Open ${device.name}`}
+                  aria-label={t('Open {{name}}', { name: t(device.name) })}
                 className="flex h-6 w-6 items-center justify-center rounded text-ink-faint transition-colors hover:bg-white/5 hover:text-accent"
               >
                 <ArrowUpRight className="h-3.5 w-3.5" />

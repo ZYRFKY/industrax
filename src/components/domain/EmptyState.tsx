@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import { Inbox } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useLanguage } from '@/providers/LanguageProvider'
 
 export function EmptyState({
   icon: Icon = Inbox,
@@ -17,6 +18,7 @@ export function EmptyState({
   className?: string
   compact?: boolean
 }) {
+  const { t } = useLanguage()
   return (
     <div
       className={cn(
@@ -28,9 +30,9 @@ export function EmptyState({
       <span className="flex h-10 w-10 items-center justify-center rounded-md border border-border bg-surface-deep/60 text-ink-faint">
         <Icon className="h-5 w-5" />
       </span>
-      <p className="mt-4 text-sm font-medium text-ink">{title}</p>
+       <p className="mt-4 text-sm font-medium text-ink">{t(title)}</p>
       {description ? (
-        <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-ink-muted">{description}</p>
+         <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-ink-muted">{t(description)}</p>
       ) : null}
       {action ? <div className="mt-4">{action}</div> : null}
     </div>

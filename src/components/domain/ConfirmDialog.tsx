@@ -9,6 +9,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
+import { useLanguage } from '@/providers/LanguageProvider'
 
 export function ConfirmDialog({
   open,
@@ -33,6 +34,7 @@ export function ConfirmDialog({
   children?: ReactNode
   pending?: boolean
 }) {
+  const { t } = useLanguage()
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
@@ -50,22 +52,22 @@ export function ConfirmDialog({
               </span>
             ) : null}
             <div>
-              <DialogTitle>{title}</DialogTitle>
-              {description ? <DialogDescription className="mt-1">{description}</DialogDescription> : null}
+          <DialogTitle>{t(title)}</DialogTitle>
+          {description ? <DialogDescription className="mt-1">{t(description)}</DialogDescription> : null}
             </div>
           </div>
         </DialogHeader>
         {children}
         <DialogFooter>
           <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={pending}>
-            {cancelLabel}
+             {t(cancelLabel)}
           </Button>
           <Button
             variant={tone === 'danger' ? 'danger' : 'default'}
             onClick={() => void onConfirm()}
             disabled={pending}
           >
-            {pending ? 'Working…' : confirmLabel}
+             {pending ? t('Working…') : t(confirmLabel)}
           </Button>
         </DialogFooter>
       </DialogContent>

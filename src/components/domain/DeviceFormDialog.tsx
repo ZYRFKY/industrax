@@ -25,6 +25,7 @@ import {
 import { FormField } from '@/components/forms/Fields'
 import { useAuth } from '@/providers/AuthProvider'
 import { useToast } from '@/providers/ToastProvider'
+import { useLanguage } from '@/providers/LanguageProvider'
 import { repository } from '@/iot'
 import { recordActivity } from '@/lib/audit'
 import type { Device, Facility } from '@/lib/types'
@@ -89,6 +90,7 @@ export function DeviceFormDialog({
 }) {
   const { profile } = useAuth()
   const { toast } = useToast()
+  const { t } = useLanguage()
   const queryClient = useQueryClient()
   const editing = Boolean(device)
 
@@ -174,10 +176,10 @@ export function DeviceFormDialog({
     },
     onSuccess: (result) => {
       toast({
-        title: editing ? 'Device configuration saved' : 'Device registered',
-        description: editing
-          ? 'Threshold and assignment changes are recorded in the audit trail.'
-          : `${result.deviceId} is registered. It will appear online after the first heartbeat.`,
+         title: editing ? t('Device configuration saved') : t('Device registered'),
+         description: editing
+           ? t('Threshold and assignment changes are recorded in the audit trail.')
+           : t('{{deviceId}} is registered. It will appear online after the first heartbeat.', { deviceId: result.deviceId }),
         variant: 'success',
       })
       void queryClient.invalidateQueries({ queryKey: ['devices'] })
@@ -186,8 +188,8 @@ export function DeviceFormDialog({
     },
     onError: (error) => {
       toast({
-        title: 'Unable to save device',
-        description: error instanceof Error ? error.message : 'Unexpected error.',
+         title: t('Unable to save device'),
+         description: error instanceof Error ? t(error.message) : t('Unexpected error.'),
         variant: 'danger',
       })
     },
@@ -207,8 +209,8 @@ export function DeviceFormDialog({
               <DialogTitle>{editing ? 'Device configuration' : 'Register device'}</DialogTitle>
               <DialogDescription>
                 {editing
-                  ? 'Update assignment, hardware metadata and sensor-specific thresholds. The hardware ID is immutable.'
-                  : 'Add an ESP32 + MQ-2 node. It remains offline until a valid heartbeat and telemetry arrive.'}
+                   ? t('Update assignment, hardware metadata and sensor-specific thresholds. The hardware ID is immutable.')
+                   : t('Add an ESP32 + MQ-2 node. It remains offline until a valid heartbeat and telemetry arrive.')}
               </DialogDescription>
             </div>
           </div>
@@ -231,7 +233,7 @@ export function DeviceFormDialog({
               />
             </FormField>
             <FormField label="Display name" htmlFor="deviceName" error={errors.name?.message}>
-              <Input id="deviceName" placeholder="Loading Bay Gas Monitor" {...register('name')} />
+               <Input id="deviceName" placeholder={t('Loading Bay Gas Monitor')} {...register('name')} />
             </FormField>
           </div>
 
@@ -242,20 +244,20 @@ export function DeviceFormDialog({
                 onValueChange={(value) => setValue('facilityId', value === 'unassigned' ? '' : value)}
               >
                 <SelectTrigger id="facilityId">
-                  <SelectValue placeholder="Select facility" />
+                   <SelectValue placeholder={t('Select facility')} />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="unassigned">Unassigned</SelectItem>
                   {facilities.map((facility) => (
                     <SelectItem key={facility.id} value={facility.id}>
-                      {facility.name} · {facility.code}
+                       {t(facility.name)} · {facility.code}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </FormField>
             <FormField label="Installation location" htmlFor="location" error={errors.location?.message}>
-              <Input id="location" placeholder="Bay 4 · ceiling, 3 m" {...register('location')} />
+               <Input id="location" placeholder={t('Bay 4 · ceiling, 3 m')} {...register('location')} />
             </FormField>
           </div>
 
@@ -279,7 +281,7 @@ export function DeviceFormDialog({
             <Textarea
               id="description"
               rows={2}
-              placeholder="What this sensor covers, local alarm behaviour and access notes."
+               placeholder={t('What this sensor covers, local alarm behaviour and access notes.')}
               {...register('description')}
             />
           </FormField>
@@ -288,9 +290,7 @@ export function DeviceFormDialog({
             <div className="flex items-start gap-2">
               <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
               <p className="text-[10px] leading-relaxed text-ink-faint">
-                Thresholds are raw ADC limits configured for this installation. They are not universal
-                safety limits and do not replace a certified gas detection system. Calibration is recorded
-                separately and is never inferred.
+                 {t('Thresholds are raw ADC limits configured for this installation. They are not universal safety limits and do not replace a certified gas detection system. Calibration is recorded separately and is never inferred.')}
               </p>
             </div>
             <div className="mt-3 grid gap-4 sm:grid-cols-2">

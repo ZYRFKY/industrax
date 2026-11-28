@@ -22,6 +22,7 @@ import { buildSeries, summarizeReadings } from '@/lib/analytics'
 import { downloadBlob } from '@/lib/utils'
 import { fmtAdc, fmtDateTime, fmtRelative } from '@/lib/format'
 import { isDemoMode } from '@/iot'
+import { useLanguage } from '@/providers/LanguageProvider'
 
 const PERIODS = [
   { value: '1', label: 'Last 24 hours', days: 1 },
@@ -31,7 +32,8 @@ const PERIODS = [
 ]
 
 export default function ReportsPage() {
-  useDocumentTitle('Reports')
+  const { t } = useLanguage()
+  useDocumentTitle(t('Reports'))
   const workspace = useWorkspace()
   const { data: organization } = useOrganization()
   const [periodValue, setPeriodValue] = useState('7')
@@ -78,10 +80,10 @@ export default function ReportsPage() {
   const selectedDevice = workspace.devices.find((device) => device.id === deviceId)
 
   const reportTitle = selectedDevice
-    ? `${selectedDevice.name} monitoring report`
+     ? t('{{name}} monitoring report', { name: t(selectedDevice.name) })
     : selectedFacility
-      ? `${selectedFacility.name} monitoring report`
-      : 'Organization monitoring report'
+       ? t('{{name}} monitoring report', { name: t(selectedFacility.name) })
+      : t('Organization monitoring report')
 
   const generate = () => {
     const now = new Date().toISOString()
@@ -140,8 +142,8 @@ export default function ReportsPage() {
           <div className="flex items-center gap-2">
             <FileBarChart className="h-4 w-4 text-accent" />
             <div>
-              <p className="text-xs font-medium text-ink">Report parameters</p>
-              <p className="text-[10px] text-ink-faint">Choose the scope before printing or exporting.</p>
+               <p className="text-xs font-medium text-ink">{t('Report parameters')}</p>
+               <p className="text-[10px] text-ink-faint">{t('Choose the scope before printing or exporting.')}</p>
             </div>
           </div>
           <div className="grid grid-cols-3 gap-2 sm:flex">
@@ -166,7 +168,7 @@ export default function ReportsPage() {
                 <SelectItem value="all">All facilities</SelectItem>
                 {workspace.facilities.map((facility) => (
                   <SelectItem key={facility.id} value={facility.id}>
-                    {facility.name}
+                     {t(facility.name)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -181,7 +183,7 @@ export default function ReportsPage() {
                   .filter((device) => facilityId === 'all' || device.facilityId === facilityId)
                   .map((device) => (
                     <SelectItem key={device.id} value={device.id}>
-                      {device.name}
+                       {t(device.name)}
                     </SelectItem>
                   ))}
               </SelectContent>
@@ -200,18 +202,18 @@ export default function ReportsPage() {
                 </span>
                 <div>
                   <p className="font-display text-sm font-bold tracking-[0.16em] text-ink print:text-slate-900">INDUSTRAX</p>
-                  <p className="text-[9px] uppercase tracking-label text-ink-faint print:text-slate-500">Industrial gas monitoring & safety operations</p>
+                   <p className="text-[9px] uppercase tracking-label text-ink-faint print:text-slate-500">{t('Industrial gas monitoring & safety operations')}</p>
                 </div>
               </div>
               <h1 className="mt-6 font-display text-2xl font-semibold text-ink print:text-slate-900">{reportTitle}</h1>
               <p className="mt-1 text-xs text-ink-muted print:text-slate-600">
-                {period.label} · {from.toLocaleString()} to {new Date().toLocaleString()}
+                 {t(period.label)} · {from.toLocaleString()} {t('to')} {new Date().toLocaleString()}
               </p>
             </div>
             <div className="text-right text-[10px] text-ink-faint print:text-slate-500">
               <p className="font-medium text-ink print:text-slate-900">{workspace.settings.timezone}</p>
-              <p className="mt-1">Generated {fmtDateTime(generatedAt ?? new Date().toISOString())}</p>
-              <p className="mt-1">{isDemoMode ? 'DEMO DATA — simulated telemetry' : 'LIVE DATA — cloud telemetry'}</p>
+               <p className="mt-1">{t('Generated')} {fmtDateTime(generatedAt ?? new Date().toISOString())}</p>
+               <p className="mt-1">{isDemoMode ? t('DEMO DATA — simulated telemetry') : t('LIVE DATA — cloud telemetry')}</p>
             </div>
           </div>
         </header>
@@ -224,7 +226,7 @@ export default function ReportsPage() {
             ['Alert events', String(filteredAlerts.length)],
           ].map(([label, value]) => (
             <div key={label} className="rounded border border-border bg-surface-deep/35 p-3 print:border-slate-300 print:bg-slate-50">
-              <p className="label-caps print:text-slate-500">{label}</p>
+             <p className="label-caps print:text-slate-500">{t(label)}</p>
               <p className="mono-readout mt-1.5 text-lg font-semibold print:text-slate-900">{value}</p>
             </div>
           ))}
@@ -233,14 +235,14 @@ export default function ReportsPage() {
         <section className="grid gap-4 lg:grid-cols-2">
           <Card className="print:border-slate-300 print:bg-white print:shadow-none">
             <CardHeader>
-              <CardTitle className="print:text-slate-900">Scope</CardTitle>
+               <CardTitle className="print:text-slate-900">Scope</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2 text-[11px] print:text-slate-700">
-              <div className="flex justify-between gap-3"><span>Organization</span><span className="font-medium text-ink print:text-slate-900">{organization?.name ?? 'Organization'}</span></div>
-              <div className="flex justify-between gap-3"><span>Facility filter</span><span className="font-medium text-ink print:text-slate-900">{selectedFacility?.name ?? 'All facilities'}</span></div>
-              <div className="flex justify-between gap-3"><span>Device filter</span><span className="font-medium text-ink print:text-slate-900">{selectedDevice?.name ?? 'All devices'}</span></div>
-              <div className="flex justify-between gap-3"><span>Data points</span><span className="font-mono text-ink print:text-slate-900">{filteredReadings.length}</span></div>
-              <div className="flex justify-between gap-3"><span>Last sample</span><span className="font-mono text-ink print:text-slate-900">{fmtRelative(summary.latest?.timestamp)}</span></div>
+               <div className="flex justify-between gap-3"><span>{t('Organization')}</span><span className="font-medium text-ink print:text-slate-900">{organization?.name ?? t('Organization')}</span></div>
+                <div className="flex justify-between gap-3"><span>{t('Facility filter')}</span><span className="font-medium text-ink print:text-slate-900">{selectedFacility ? t(selectedFacility.name) : t('All facilities')}</span></div>
+                <div className="flex justify-between gap-3"><span>{t('Device filter')}</span><span className="font-medium text-ink print:text-slate-900">{selectedDevice ? t(selectedDevice.name) : t('All devices')}</span></div>
+               <div className="flex justify-between gap-3"><span>{t('Data points')}</span><span className="font-mono text-ink print:text-slate-900">{filteredReadings.length}</span></div>
+               <div className="flex justify-between gap-3"><span>{t('Last sample')}</span><span className="font-mono text-ink print:text-slate-900">{t(fmtRelative(summary.latest?.timestamp))}</span></div>
             </CardContent>
           </Card>
           <Card className="print:border-slate-300 print:bg-white print:shadow-none">
@@ -248,19 +250,17 @@ export default function ReportsPage() {
               <CardTitle className="print:text-slate-900">Sensor interpretation</CardTitle>
             </CardHeader>
             <CardContent className="text-[11px] leading-relaxed text-ink-muted print:text-slate-700">
-              Raw ADC is the authoritative measurement in this report. MQ-2 is a broad-response combustible gas
-              and smoke sensor; it does not identify individual gases or provide accurate ppm without installation
-              calibration and validation against a reference instrument.
+               {t('Raw ADC is the authoritative measurement in this report. MQ-2 is a broad-response combustible gas and smoke sensor; it does not identify individual gases or provide accurate ppm without installation calibration and validation against a reference instrument.')}
               <div className="mt-3 flex items-start gap-2 rounded border border-warn/25 bg-warn/[0.06] p-2.5 print:border-slate-300 print:bg-slate-50">
                 <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warn print:text-slate-700" />
-                <p>Threshold values are installation-specific and are not universal exposure limits.</p>
+                 <p>{t('Threshold values are installation-specific and are not universal exposure limits.')}</p>
               </div>
             </CardContent>
           </Card>
         </section>
 
         <section>
-          <h2 className="mb-2 text-sm font-semibold text-ink print:text-slate-900">Monitoring summary</h2>
+           <h2 className="mb-2 text-sm font-semibold text-ink print:text-slate-900">{t('Monitoring summary')}</h2>
           {series.length === 0 ? (
             <EmptyState compact icon={Radio} title="No stored samples in this period" description="The report intentionally contains no invented history." />
           ) : (
@@ -268,10 +268,10 @@ export default function ReportsPage() {
               <table className="w-full text-left text-[10px]">
                 <thead className="bg-surface-deep/55 text-ink-faint print:bg-slate-100 print:text-slate-600">
                   <tr>
-                    <th className="px-3 py-2 font-medium">Period</th>
-                    <th className="px-3 py-2 font-medium">Samples</th>
-                    <th className="px-3 py-2 font-medium">Average ADC</th>
-                    <th className="px-3 py-2 font-medium">Status</th>
+                     <th className="px-3 py-2 font-medium">{t('Period')}</th>
+                     <th className="px-3 py-2 font-medium">{t('Samples')}</th>
+                     <th className="px-3 py-2 font-medium">{t('Average ADC')}</th>
+                     <th className="px-3 py-2 font-medium">{t('Status')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border print:divide-slate-200">
@@ -300,15 +300,15 @@ export default function ReportsPage() {
             </CardHeader>
             <CardContent className="p-0">
               {filteredAlerts.length === 0 ? (
-                <p className="px-5 pb-5 text-[11px] text-ink-faint print:text-slate-500">No alerts in the selected scope and period.</p>
+                 <p className="px-5 pb-5 text-[11px] text-ink-faint print:text-slate-500">{t('No alerts in the selected scope and period.')}</p>
               ) : (
                 <div className="divide-y divide-border print:divide-slate-200">
                   {filteredAlerts.slice(0, 20).map((alert) => (
                     <div key={alert.id} className="flex items-start gap-2.5 px-5 py-2.5">
                       <AlertTriangle className={alert.severity === 'critical' ? 'mt-0.5 h-3.5 w-3.5 text-danger print:text-slate-700' : 'mt-0.5 h-3.5 w-3.5 text-warn print:text-slate-700'} />
                       <div className="min-w-0">
-                        <p className="text-[10px] font-medium text-ink print:text-slate-900">{alert.title}</p>
-                        <p className="mt-0.5 text-[9px] text-ink-faint print:text-slate-600">{fmtDateTime(alert.createdAt)} · {alert.status}</p>
+                         <p className="text-[10px] font-medium text-ink print:text-slate-900">{t(alert.title)}</p>
+                         <p className="mt-0.5 text-[9px] text-ink-faint print:text-slate-600">{fmtDateTime(alert.createdAt)} · {t(alert.status)}</p>
                       </div>
                     </div>
                   ))}
@@ -322,15 +322,15 @@ export default function ReportsPage() {
             </CardHeader>
             <CardContent className="p-0">
               {filteredIncidents.length === 0 ? (
-                <p className="px-5 pb-5 text-[11px] text-ink-faint print:text-slate-500">No incidents in the selected scope and period.</p>
+                 <p className="px-5 pb-5 text-[11px] text-ink-faint print:text-slate-500">{t('No incidents in the selected scope and period.')}</p>
               ) : (
                 <div className="divide-y divide-border print:divide-slate-200">
                   {filteredIncidents.slice(0, 20).map((incident) => (
                     <div key={incident.id} className="flex items-start gap-2.5 px-5 py-2.5">
                       {incident.status === 'resolved' ? <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 text-safe print:text-slate-700" /> : <ShieldAlert className="mt-0.5 h-3.5 w-3.5 text-danger print:text-slate-700" />}
                       <div className="min-w-0">
-                        <p className="text-[10px] font-medium text-ink print:text-slate-900">{incident.reference} · {incident.title}</p>
-                        <p className="mt-0.5 text-[9px] text-ink-faint print:text-slate-600">{fmtDateTime(incident.openedAt)} · {incident.status}</p>
+                        <p className="text-[10px] font-medium text-ink print:text-slate-900">{incident.reference} · {t(incident.title)}</p>
+                         <p className="mt-0.5 text-[9px] text-ink-faint print:text-slate-600">{fmtDateTime(incident.openedAt)} · {t(incident.status)}</p>
                       </div>
                     </div>
                   ))}
@@ -341,8 +341,7 @@ export default function ReportsPage() {
         </section>
 
         <footer className="border-t border-border pt-4 text-[9px] leading-relaxed text-ink-faint print:border-slate-300 print:text-slate-500">
-          INDUSTRAX report · This document is an operational monitoring record, not a certified gas detection or
-          occupational exposure assessment. Local hardware safety logic remains authoritative if cloud services are unavailable.
+           {t('INDUSTRAX report · This document is an operational monitoring record, not a certified gas detection or occupational exposure assessment. Local hardware safety logic remains authoritative if cloud services are unavailable.')}
         </footer>
       </article>
     </div>

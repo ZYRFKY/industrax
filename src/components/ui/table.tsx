@@ -1,5 +1,6 @@
 import * as React from 'react'
 import { cn } from '@/lib/utils'
+import { useLanguage } from '@/providers/LanguageProvider'
 
 const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement>>(
   ({ className, ...props }, ref) => (
@@ -39,16 +40,21 @@ const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTML
 TableRow.displayName = 'TableRow'
 
 const TableHead = React.forwardRef<HTMLTableCellElement, React.ThHTMLAttributes<HTMLTableCellElement>>(
-  ({ className, ...props }, ref) => (
-    <th
-      ref={ref}
-      className={cn(
-        'h-9 px-3 text-left align-middle text-2xs font-medium uppercase tracking-label text-ink-faint',
-        className,
-      )}
-      {...props}
-    />
-  ),
+  ({ className, children, ...props }, ref) => {
+    const { t } = useLanguage()
+    return (
+      <th
+        ref={ref}
+        className={cn(
+          'h-9 px-3 text-left align-middle text-2xs font-medium uppercase tracking-label text-ink-faint',
+          className,
+        )}
+        {...props}
+      >
+        {typeof children === 'string' ? t(children) : children}
+      </th>
+    )
+  },
 )
 TableHead.displayName = 'TableHead'
 

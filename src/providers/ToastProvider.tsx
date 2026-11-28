@@ -9,6 +9,7 @@ import {
 } from 'react'
 import { AlertTriangle, CheckCircle2, Info, ShieldAlert, X } from 'lucide-react'
 import { cn, uid } from '@/lib/utils'
+import { useLanguage } from './LanguageProvider'
 
 export type ToastVariant = 'default' | 'success' | 'warning' | 'danger' | 'info'
 
@@ -56,6 +57,7 @@ const ICON_STYLES: Record<ToastVariant, string> = {
 }
 
 export function ToastProvider({ children }: { children: ReactNode }) {
+  const { t } = useLanguage()
   const [toasts, setToasts] = useState<ToastItem[]>([])
   const timers = useRef<Map<string, number>>(new Map())
 
@@ -109,9 +111,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               <div className="flex items-start gap-3">
                 <Icon className={cn('mt-0.5 h-4 w-4 shrink-0', ICON_STYLES[variant])} />
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium text-ink">{item.title}</p>
+                  <p className="text-sm font-medium text-ink">{t(item.title)}</p>
                   {item.description ? (
-                    <p className="mt-1 text-xs leading-relaxed text-ink-muted">{item.description}</p>
+                    <p className="mt-1 text-xs leading-relaxed text-ink-muted">{t(item.description)}</p>
                   ) : null}
                   {item.action ? (
                     <a
@@ -122,14 +124,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                       }}
                       className="mt-2 inline-flex text-xs font-medium text-accent hover:underline"
                     >
-                      {item.action.label}
+                      {t(item.action.label)}
                     </a>
                   ) : null}
                 </div>
                 <button
                   type="button"
                   onClick={() => dismiss(item.id)}
-                  aria-label="Dismiss notification"
+                   aria-label={t('Dismiss notification')}
                   className="rounded p-1 text-ink-faint transition-colors hover:bg-white/5 hover:text-ink"
                 >
                   <X className="h-3.5 w-3.5" />

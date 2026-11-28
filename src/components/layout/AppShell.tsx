@@ -6,9 +6,11 @@ import { Topbar } from './Topbar'
 import { useSimulatorSnapshot } from '@/hooks/useWorkspace'
 import { isDemoMode } from '@/iot'
 import { cn } from '@/lib/utils'
+import { useLanguage } from '@/providers/LanguageProvider'
 
 function DemoRibbon() {
   const sim = useSimulatorSnapshot()
+  const { t } = useLanguage()
   const [hidden, setHidden] = useState(() => localStorage.getItem('industrax.hide-demo-ribbon') === '1')
   if (!isDemoMode || hidden) return null
   return (
@@ -16,22 +18,21 @@ function DemoRibbon() {
       <div className="flex min-w-0 items-center gap-2">
         <FlaskConical className="h-3.5 w-3.5 shrink-0 text-warn" />
         <p className="truncate text-[11px] text-ink-muted">
-          <span className="font-medium text-warn">DEMO MODE.</span> Telemetry is simulated and clearly labelled. Not
-          connected to physical hardware and not for safety-critical decisions.
+           <span className="font-medium text-warn">{t('DEMO MODE.')}</span> {t('Telemetry is simulated and clearly labelled. Not connected to physical hardware and not for safety-critical decisions.')}
           {!sim.running ? (
             <span className="ml-1 inline-flex items-center gap-1 text-ink-faint">
-              <PauseCircle className="h-3 w-3" /> Simulation paused.
+               <PauseCircle className="h-3 w-3" /> {t('Simulation paused.')}
             </span>
           ) : null}
         </p>
       </div>
       <div className="flex shrink-0 items-center gap-3">
         <Link to="/app/demo" className="hidden text-[11px] font-medium text-warn hover:underline sm:block">
-          Open simulator
+           {t('Open simulator')}
         </Link>
         <button
           type="button"
-          aria-label="Dismiss demo banner"
+           aria-label={t('Dismiss demo banner')}
           onClick={() => {
             localStorage.setItem('industrax.hide-demo-ribbon', '1')
             setHidden(true)
@@ -51,6 +52,7 @@ export function AppShell() {
     () => localStorage.getItem('industrax.sidebar.collapsed') === '1',
   )
   const [mobileOpen, setMobileOpen] = useState(false)
+  const { t } = useLanguage()
 
   useEffect(() => {
     setMobileOpen(false)
@@ -74,9 +76,9 @@ export function AppShell() {
           <Outlet />
         </main>
         <footer className="mx-auto flex w-full max-w-[1560px] flex-wrap items-center justify-between gap-2 px-4 pb-6 pt-2 text-[10px] text-ink-faint sm:px-6 lg:px-8">
-          <span>INDUSTRAX · Industrial gas monitoring & safety operations</span>
-          <span className="font-mono">
-            {isDemoMode ? 'DEMO WORKSPACE · LOCAL PERSISTENCE' : 'LIVE WORKSPACE · SUPABASE CLOUD'}
+           <span>{t('INDUSTRAX · Industrial gas monitoring & safety operations')}</span>
+           <span className="font-mono">
+             {isDemoMode ? t('DEMO WORKSPACE · LOCAL PERSISTENCE') : t('LIVE WORKSPACE · SUPABASE CLOUD')}
           </span>
         </footer>
       </div>

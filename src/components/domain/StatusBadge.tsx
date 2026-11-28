@@ -22,6 +22,7 @@ import type {
   SystemMode,
 } from '@/lib/types'
 import { COMMAND_STATUS_LABEL } from '@/lib/constants'
+import { useLanguage } from '@/providers/LanguageProvider'
 
 export function StatusDot({
   tone,
@@ -58,16 +59,18 @@ const CONDITION_CONFIG: Record<Condition, { label: string; variant: 'safe' | 'wa
 export function ConditionBadge({ condition, className }: { condition: Condition; className?: string }) {
   const config = CONDITION_CONFIG[condition] ?? CONDITION_CONFIG.unknown
   const Icon = config.icon
+  const { t } = useLanguage()
   return (
     <Badge variant={config.variant} className={className}>
       <Icon className="h-3 w-3" />
-      {config.label}
+      {t(config.label)}
     </Badge>
   )
 }
 
 export function ConditionLabel({ condition }: { condition: Condition }) {
   const config = CONDITION_CONFIG[condition] ?? CONDITION_CONFIG.unknown
+  const { t } = useLanguage()
   return (
     <span
       className={cn(
@@ -82,7 +85,7 @@ export function ConditionLabel({ condition }: { condition: Condition }) {
         tone={condition === 'unknown' ? 'muted' : condition === 'safe' ? 'safe' : condition}
         pulse={condition === 'danger'}
       />
-      {config.label}
+      {t(config.label)}
     </span>
   )
 }
@@ -96,10 +99,11 @@ const DEVICE_STATUS: Record<DeviceStatus, { label: string; variant: 'safe' | 'wa
 export function DeviceStatusBadge({ status }: { status: DeviceStatus }) {
   const config = DEVICE_STATUS[status] ?? DEVICE_STATUS.offline
   const Icon = config.icon
+  const { t } = useLanguage()
   return (
     <Badge variant={config.variant}>
       <Icon className="h-3 w-3" />
-      {config.label}
+      {t(config.label)}
     </Badge>
   )
 }
@@ -111,7 +115,8 @@ export function SeverityBadge({ severity }: { severity: AlertSeverity }) {
     critical: { label: 'Critical', variant: 'danger' as const },
   }
   const config = map[severity] ?? map.info
-  return <Badge variant={config.variant}>{config.label}</Badge>
+  const { t } = useLanguage()
+  return <Badge variant={config.variant}>{t(config.label)}</Badge>
 }
 
 export function AlertStatusBadge({ status }: { status: AlertStatus }) {
@@ -121,49 +126,53 @@ export function AlertStatusBadge({ status }: { status: AlertStatus }) {
     resolved: { label: 'Resolved', variant: 'safe' as const },
   }
   const config = map[status] ?? map.new
-  return <Badge variant={config.variant}>{config.label}</Badge>
+  const { t } = useLanguage()
+  return <Badge variant={config.variant}>{t(config.label)}</Badge>
 }
 
 export function CalibrationBadge({ status }: { status: CalibrationStatus }) {
+  const { t } = useLanguage()
   if (status === 'calibrated') {
     return (
       <Badge variant="safe">
         <CheckCircle2 className="h-3 w-3" />
-        Calibrated
+        {t('Calibrated')}
       </Badge>
     )
   }
   return (
     <Badge variant="muted">
       <CircleSlash className="h-3 w-3" />
-      Uncalibrated
+      {t('Uncalibrated')}
     </Badge>
   )
 }
 
 export function SourceBadge({ source, className }: { source: ReadingSource; className?: string }) {
+  const { t } = useLanguage()
   if (source === 'demo') {
     return (
       <Badge variant="warning" className={className}>
         <FlaskConical className="h-3 w-3" />
-        Demo data
+        {t('Demo data')}
       </Badge>
     )
   }
   return (
     <Badge variant="default" className={className}>
       <Cpu className="h-3 w-3" />
-      Hardware
+      {t('Hardware')}
     </Badge>
   )
 }
 
 export function ModeBadge({ mode, className }: { mode: SystemMode; className?: string }) {
+  const { t } = useLanguage()
   if (mode === 'demo') {
     return (
       <Badge variant="warning" className={cn('gap-1.5', className)}>
         <FlaskConical className="h-3 w-3" />
-        Demo mode
+        {t('Demo mode')}
       </Badge>
     )
   }
@@ -171,14 +180,14 @@ export function ModeBadge({ mode, className }: { mode: SystemMode; className?: s
     return (
       <Badge variant="safe" className={className}>
         <Activity className="h-3 w-3" />
-        Live mode
+        {t('Live mode')}
       </Badge>
     )
   }
   return (
     <Badge variant="danger" className={className}>
       <WifiOff className="h-3 w-3" />
-      Disconnected
+      {t('Disconnected')}
     </Badge>
   )
 }
@@ -192,10 +201,11 @@ export function CommandStatusBadge({ status }: { status: string }) {
         : status === 'acknowledged' || status === 'sent'
           ? 'default'
           : 'muted'
+  const { t } = useLanguage()
   return (
     <Badge variant={variant as 'safe' | 'danger' | 'default' | 'muted'}>
       {status === 'timed_out' ? <Clock3 className="h-3 w-3" /> : null}
-      {COMMAND_STATUS_LABEL[status] ?? status}
+      {t(COMMAND_STATUS_LABEL[status] ?? status)}
     </Badge>
   )
 }

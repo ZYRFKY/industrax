@@ -67,6 +67,7 @@ import { fmtAdc, fmtDateTime, fmtRelative, fmtTime, fmtVoltage } from '@/lib/for
 import { downloadBlob } from '@/lib/utils'
 import type { Alert, SensorReading } from '@/lib/types'
 import { cn } from '@/lib/utils'
+import { useLanguage } from '@/providers/LanguageProvider'
 
 const PERIODS = [
   { label: '1 hour', hours: 1, bucket: 'minute' as const },
@@ -76,6 +77,7 @@ const PERIODS = [
 ]
 
 export default function DeviceDetailPage() {
+  const { t } = useLanguage()
   const { id } = useParams<{ id: string }>()
   const { device, facilities, settings, activeAlerts, incidents, isLoading } = useDeviceModel(id)
   const { can } = usePermissions()
@@ -144,8 +146,8 @@ export default function DeviceDetailPage() {
     },
     onSuccess: () => {
       toast({
-        title: 'Calibration cleared',
-        description: 'The device now reports raw ADC only. No ppm estimate will be shown.',
+         title: t('Calibration cleared'),
+         description: t('The device now reports raw ADC only. No ppm estimate will be shown.'),
         variant: 'warning',
       })
       void queryClient.invalidateQueries({ queryKey: ['devices'] })
@@ -153,8 +155,8 @@ export default function DeviceDetailPage() {
     },
     onError: (error) =>
       toast({
-        title: 'Unable to clear calibration',
-        description: error instanceof Error ? error.message : 'Unexpected error.',
+         title: t('Unable to clear calibration'),
+         description: error instanceof Error ? t(error.message) : t('Unexpected error.'),
         variant: 'danger',
       }),
   })
@@ -173,14 +175,14 @@ export default function DeviceDetailPage() {
       })
     },
     onSuccess: () => {
-      toast({ title: 'Device removed', variant: 'success' })
+       toast({ title: t('Device removed'), variant: 'success' })
       void queryClient.invalidateQueries({ queryKey: ['devices'] })
       navigate('/app/devices')
     },
     onError: (error) =>
       toast({
-        title: 'Unable to remove device',
-        description: error instanceof Error ? error.message : 'Unexpected error.',
+         title: t('Unable to remove device'),
+         description: error instanceof Error ? t(error.message) : t('Unexpected error.'),
         variant: 'danger',
       }),
   })
@@ -212,7 +214,7 @@ export default function DeviceDetailPage() {
   }
 
   if (isLoading) {
-    return <p className="py-20 text-center text-xs text-ink-faint">Loading device…</p>
+    return <p className="py-20 text-center text-xs text-ink-faint">{t('Loading device…')}</p>
   }
 
   if (!device) {
@@ -226,7 +228,7 @@ export default function DeviceDetailPage() {
           action={
             <Button asChild variant="secondary">
               <Link to="/app/devices">
-                <ArrowLeft /> Back to devices
+                 <ArrowLeft /> {t('Back to devices')}
               </Link>
             </Button>
           }
@@ -241,30 +243,30 @@ export default function DeviceDetailPage() {
         to="/app/devices"
         className="inline-flex items-center gap-1.5 text-[10px] text-ink-faint transition-colors hover:text-ink"
       >
-        <ArrowLeft className="h-3 w-3" /> Device management
+         <ArrowLeft className="h-3 w-3" /> {t('Device management')}
       </Link>
 
       <PageHeader
-        eyebrow={device.facilityName ?? 'Unassigned facility'}
-        title={device.name}
-        description={`${device.deviceId} · ${device.hardwareType} · ${device.sensorType} · firmware ${device.firmwareVersion}`}
+          eyebrow={device.facilityName ? t(device.facilityName) : t('Unassigned facility')}
+         title={t(device.name)}
+         description={`${device.deviceId} · ${device.hardwareType} · ${device.sensorType} · ${t('firmware')} ${device.firmwareVersion}`}
         actions={
           <>
             <Badge variant="outline" className="font-mono normal-case tracking-normal">
-              {device.location || 'No location'}
+                {device.location ? t(device.location) : t('No location')}
             </Badge>
             <DeviceStatusBadge status={device.status} />
             {canManage ? (
               <>
                 <Button variant="secondary" size="sm" onClick={() => setCalibrationOpen(true)}>
-                  <FlaskConical /> Calibrate
+                       <FlaskConical /> {t('Calibrate')}
                 </Button>
                 <Button size="sm" onClick={() => setEditOpen(true)}>
                   <Pencil /> Edit
                 </Button>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" aria-label="More device actions">
+                   <Button variant="ghost" size="icon" aria-label={t('More device actions')}>
                       <SlidersHorizontal />
                     </Button>
                   </DropdownMenuTrigger>
@@ -291,10 +293,10 @@ export default function DeviceDetailPage() {
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-warn/25 bg-warn/[0.055] px-3.5 py-2.5">
           <div className="flex items-center gap-2">
             <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-warn" />
-            <p className="text-[11px] font-medium text-warn">Raw Sensor Reading — Not Calibrated</p>
+           <p className="text-[11px] font-medium text-warn">{t('Raw Sensor Reading — Not Calibrated')}</p>
           </div>
           <p className="text-[10px] text-ink-faint">
-            ppm estimation is disabled. Record a reference calibration to enable indicative concentration.
+             {t('ppm estimation is disabled. Record a reference calibration to enable indicative concentration.')}
           </p>
         </div>
       ) : null}
@@ -304,7 +306,7 @@ export default function DeviceDetailPage() {
           {
             label: 'Raw ADC',
             value: fmtAdc(latest?.rawAdc ?? null),
-            hint: latest ? fmtRelative(latest.timestamp) : 'no sample',
+             hint: latest ? t(fmtRelative(latest.timestamp)) : t('no sample'),
             tone:
               latest?.status === 'danger'
                 ? 'text-danger'
@@ -312,19 +314,19 @@ export default function DeviceDetailPage() {
                   ? 'text-warn'
                   : 'text-ink',
           },
-          { label: 'Voltage', value: fmtVoltage(latest?.voltage ?? null), hint: '0–3.3 V', tone: 'text-ink' },
+           { label: 'Voltage', value: fmtVoltage(latest?.voltage ?? null), hint: '0–3.3 V', tone: 'text-ink' },
           {
             label: 'Estimated ppm',
             value: latest?.estimatedPpm !== null && latest?.estimatedPpm !== undefined ? `${latest.estimatedPpm}` : '—',
-            hint: latest?.calibrationStatus === 'calibrated' ? 'indicative' : 'not calibrated',
+             hint: latest?.calibrationStatus === 'calibrated' ? t('indicative') : t('not calibrated'),
             tone: latest?.estimatedPpm !== null && latest?.estimatedPpm !== undefined ? 'text-accent' : 'text-ink-faint',
           },
-          { label: 'Gas state', value: <ConditionBadge condition={latest?.status ?? 'unknown'} />, hint: 'threshold evaluation', tone: '' },
-          { label: 'Sample interval', value: `${device.sampleIntervalSeconds}s`, hint: 'device configured', tone: 'text-ink' },
-          { label: 'Last heartbeat', value: fmtRelative(device.lastHeartbeat), hint: device.lastHeartbeat ? fmtTime(device.lastHeartbeat) : 'never', tone: 'text-ink' },
+           { label: 'Gas state', value: <ConditionBadge condition={latest?.status ?? 'unknown'} />, hint: t('threshold evaluation'), tone: '' },
+           { label: 'Sample interval', value: `${device.sampleIntervalSeconds}s`, hint: t('device configured'), tone: 'text-ink' },
+            { label: 'Last heartbeat', value: t(fmtRelative(device.lastHeartbeat)), hint: device.lastHeartbeat ? fmtTime(device.lastHeartbeat) : t('never'), tone: 'text-ink' },
         ].map((item) => (
           <div key={item.label} className="rounded-md border border-border bg-surface px-3 py-2.5">
-            <p className="label-caps">{item.label}</p>
+             <p className="label-caps">{t(item.label)}</p>
             <div className={cn('mono-readout mt-1.5 text-lg font-semibold', item.tone)}>{item.value}</div>
             <p className="mt-0.5 text-[9px] text-ink-faint">{item.hint}</p>
           </div>
@@ -346,7 +348,7 @@ export default function DeviceDetailPage() {
                 <div>
                   <CardTitle>Raw ADC trend</CardTitle>
                   <p className="mt-1 text-2xs text-ink-faint">
-                    {summary.count} samples · {period.label} · thresholds {fmtAdc(device.thresholds.warningAdc)} /{' '}
+                     {summary.count} {t('samples')} · {t(period.label)} · {t('thresholds')} {fmtAdc(device.thresholds.warningAdc)} /{' '}
                     {fmtAdc(device.thresholds.dangerAdc)} ADC
                   </p>
                 </div>
@@ -363,7 +365,7 @@ export default function DeviceDetailPage() {
                           : 'border-border text-ink-faint hover:text-ink',
                       )}
                     >
-                      {entry.label}
+                       {t(entry.label)}
                     </button>
                   ))}
                 </div>
@@ -389,10 +391,10 @@ export default function DeviceDetailPage() {
                     ['Minimum', fmtAdc(summary.min)],
                     ['Average', fmtAdc(summary.avg)],
                     ['Maximum', fmtAdc(summary.max)],
-                    ['Calibrated ppm avg', summary.ppmAvg !== null ? `${summary.ppmAvg} ppm` : 'Not calibrated'],
+                     ['Calibrated ppm avg', summary.ppmAvg !== null ? `${summary.ppmAvg} ppm` : t('Not calibrated')],
                   ].map(([label, value]) => (
                     <div key={label} className="bg-surface px-3 py-2.5">
-                      <p className="label-caps">{label}</p>
+                       <p className="label-caps">{t(label)}</p>
                       <p className="mono-readout mt-1 text-sm font-semibold">{value}</p>
                     </div>
                   ))}
@@ -425,26 +427,26 @@ export default function DeviceDetailPage() {
                               : 'warning'
                         }
                       />
-                      {health?.label}
+                       {health ? t(health.label) : t('Unknown')}
                     </Badge>
                     <CalibrationBadge status={device.calibration.status} />
                   </div>
-                  <p className="text-[11px] leading-relaxed text-ink-muted">{health?.detail}</p>
+                   <p className="text-[11px] leading-relaxed text-ink-muted">{health ? t(health.detail) : null}</p>
                   <div className="space-y-1.5 border-t border-border pt-3 text-[10px]">
                     <div className="flex justify-between">
-                      <span className="text-ink-faint">Connection</span>
-                      <span className="font-mono text-ink">{device.status}</span>
+                       <span className="text-ink-faint">{t('Connection')}</span>
+                       <span className="font-mono text-ink">{t(device.status)}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-ink-faint">Last heartbeat</span>
-                      <span className="font-mono text-ink">{fmtRelative(device.lastHeartbeat)}</span>
+                       <span className="text-ink-faint">{t('Last heartbeat')}</span>
+                       <span className="font-mono text-ink">{t(fmtRelative(device.lastHeartbeat))}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-ink-faint">Last reading</span>
-                      <span className="font-mono text-ink">{fmtRelative(device.lastReadingAt)}</span>
+                       <span className="text-ink-faint">{t('Last reading')}</span>
+                       <span className="font-mono text-ink">{t(fmtRelative(device.lastReadingAt))}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-ink-faint">Freshness limit</span>
+                       <span className="text-ink-faint">{t('Freshness limit')}</span>
                       <span className="font-mono text-ink">{settings.staleAfterSeconds}s</span>
                     </div>
                   </div>
@@ -452,7 +454,7 @@ export default function DeviceDetailPage() {
                     <div className="flex items-start gap-2">
                       <ShieldCheck className="mt-0.5 h-3 w-3 shrink-0 text-accent" />
                       <p className="text-[9px] leading-relaxed text-ink-faint">
-                        Local buzzer and relay logic run on the device. Cloud loss does not disable them.
+                         {t('Local buzzer and relay logic run on the device. Cloud loss does not disable them.')}
                       </p>
                     </div>
                   </div>
@@ -466,16 +468,16 @@ export default function DeviceDetailPage() {
                 </CardHeader>
                 <CardContent className="space-y-2 px-0 pb-0">
                   {deviceAlerts.length === 0 ? (
-                    <p className="px-4 pb-4 text-[11px] text-ink-faint">No open alerts for this device.</p>
+                     <p className="px-4 pb-4 text-[11px] text-ink-faint">{t('No open alerts for this device.')}</p>
                   ) : (
                     deviceAlerts.map((alert) => (
                       <div key={alert.id} className="border-t border-border/60 px-4 py-2.5">
                         <div className="flex items-start justify-between gap-2">
-                          <p className="text-[11px] font-medium leading-snug text-ink">{alert.title}</p>
+                           <p className="text-[11px] font-medium leading-snug text-ink">{t(alert.title)}</p>
                           <ConditionBadge condition={alert.severity === 'critical' ? 'danger' : 'warning'} />
                         </div>
                         <p className="mt-1 text-[9px] text-ink-faint">
-                          {fmtRelative(alert.createdAt)} · {alert.status}
+                           {t(fmtRelative(alert.createdAt))} · {t(alert.status)}
                         </p>
                         {can('alert.acknowledge') ? (
                           <div className="mt-1.5 flex gap-1.5">
@@ -486,7 +488,7 @@ export default function DeviceDetailPage() {
                                 className="h-6 px-2 text-[10px]"
                                 onClick={() => setAlertAction({ alert, action: 'acknowledge' })}
                               >
-                                Acknowledge
+                                 {t('Acknowledge')}
                               </Button>
                             ) : null}
                             {can('alert.resolve') ? (
@@ -496,7 +498,7 @@ export default function DeviceDetailPage() {
                                 className="h-6 px-2 text-[10px]"
                                 onClick={() => setAlertAction({ alert, action: 'resolve' })}
                               >
-                                Resolve
+                                 {t('Resolve')}
                               </Button>
                             ) : null}
                           </div>
@@ -520,19 +522,21 @@ export default function DeviceDetailPage() {
                   ['Sensor', device.sensorType],
                   ['Firmware', device.firmwareVersion],
                   ['Installation', fmtDateTime(device.installationDate)],
-                  ['Facility', device.facilityName ?? 'Unassigned'],
-                  ['Location', device.location || 'Not recorded'],
-                  ['Data source', device.source === 'demo' ? 'DEMO simulator' : 'Hardware'],
+                    ['Facility', device.facilityName ? t(device.facilityName) : t('Unassigned')],
+                    ['Location', device.location ? t(device.location) : t('Not recorded')],
+                   ['Data source', device.source === 'demo' ? t('DEMO simulator') : t('Hardware')],
                   ['Registered', fmtDateTime(device.createdAt)],
                 ].map(([label, value]) => (
                   <div key={label}>
-                    <p className="label-caps">{label}</p>
+                     <p className="label-caps">{t(label)}</p>
                     <p className="mt-0.5 text-ink">{value}</p>
                   </div>
                 ))}
                 <div className="col-span-2 border-t border-border pt-3">
-                  <p className="label-caps">Description</p>
-                  <p className="mt-1 leading-relaxed text-ink-muted">{device.description || 'No description recorded.'}</p>
+                   <p className="label-caps">{t('Description')}</p>
+                    <p className="mt-1 leading-relaxed text-ink-muted">
+                      {device.description ? t(device.description) : t('No description recorded.')}
+                    </p>
                 </div>
               </CardContent>
             </Card>
@@ -544,7 +548,7 @@ export default function DeviceDetailPage() {
               </CardHeader>
               <CardContent className="px-0 pb-0 pt-0">
                 {heartbeats.length === 0 ? (
-                  <p className="px-4 py-8 text-center text-xs text-ink-faint">No heartbeats recorded.</p>
+                   <p className="px-4 py-8 text-center text-xs text-ink-faint">{t('No heartbeats recorded.')}</p>
                 ) : (
                   <Table>
                     <TableHeader>
@@ -593,10 +597,10 @@ export default function DeviceDetailPage() {
                   >
                     <div>
                       <p className="text-[11px] font-medium text-ink">
-                        {incident.reference} · {incident.title}
+                         {incident.reference} · {t(incident.title)}
                       </p>
                       <p className="mt-0.5 text-[9px] text-ink-faint">
-                        {incident.status} · opened {fmtRelative(incident.openedAt)}
+                          {t(incident.status)} · {t('opened')} {t(fmtRelative(incident.openedAt))}
                       </p>
                     </div>
                     <ArrowRight className="h-3.5 w-3.5 text-ink-faint" />
@@ -612,8 +616,8 @@ export default function DeviceDetailPage() {
             <CardHeader className="flex-row items-center justify-between">
               <div>
                 <CardTitle>Telemetry records</CardTitle>
-                <p className="mt-1 text-2xs text-ink-faint">
-                  {readings.length} stored samples · raw ADC is authoritative
+                   <p className="mt-1 text-2xs text-ink-faint">
+                   {readings.length} {t('stored samples')} · {t('raw ADC is authoritative')}
                 </p>
               </div>
               <Button variant="secondary" size="sm" onClick={exportCsv} disabled={readings.length === 0}>
@@ -627,13 +631,13 @@ export default function DeviceDetailPage() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Timestamp</TableHead>
-                      <TableHead>Raw ADC</TableHead>
-                      <TableHead>Voltage</TableHead>
-                      <TableHead>Estimated ppm</TableHead>
-                      <TableHead>State</TableHead>
-                      <TableHead>Calibration</TableHead>
-                      <TableHead>Source</TableHead>
+                         <TableHead>Timestamp</TableHead>
+                         <TableHead>Raw ADC</TableHead>
+                         <TableHead>Voltage</TableHead>
+                         <TableHead>Estimated ppm</TableHead>
+                         <TableHead>State</TableHead>
+                         <TableHead>Calibration</TableHead>
+                         <TableHead>Source</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -651,7 +655,7 @@ export default function DeviceDetailPage() {
                         </TableCell>
                         <TableCell className="font-mono text-[10px]">{fmtVoltage(reading.voltage)}</TableCell>
                         <TableCell className="font-mono text-[10px]">
-                          {reading.estimatedPpm !== null ? `${reading.estimatedPpm} ppm` : 'Not calibrated'}
+                           {reading.estimatedPpm !== null ? `${reading.estimatedPpm} ppm` : t('Not calibrated')}
                         </TableCell>
                         <TableCell>
                           <ConditionBadge condition={reading.status} />
@@ -681,7 +685,7 @@ export default function DeviceDetailPage() {
               <CardHeader className="flex-row items-center justify-between">
                 <div>
                   <CardTitle>Thresholds</CardTitle>
-                  <p className="mt-1 text-2xs text-ink-faint">Per-installation raw ADC limits</p>
+                   <p className="mt-1 text-2xs text-ink-faint">{t('Per-installation raw ADC limits')}</p>
                 </div>
                 {canManage ? (
                   <Button variant="secondary" size="sm" onClick={() => setEditOpen(true)}>
@@ -692,26 +696,25 @@ export default function DeviceDetailPage() {
               <CardContent className="space-y-3">
                 <div className="grid grid-cols-2 gap-3">
                   <div className="rounded border border-warn/25 bg-warn/[0.06] p-3">
-                    <p className="label-caps text-warn">Warning</p>
+                     <p className="label-caps text-warn">{t('Warning')}</p>
                     <p className="mono-readout mt-1 text-xl font-semibold text-warn">
                       {fmtAdc(device.thresholds.warningAdc)}
                     </p>
-                    <p className="text-[9px] text-ink-faint">raw ADC</p>
+                     <p className="text-[9px] text-ink-faint">{t('raw ADC')}</p>
                   </div>
                   <div className="rounded border border-danger/25 bg-danger/[0.06] p-3">
-                    <p className="label-caps text-danger">Danger</p>
+                     <p className="label-caps text-danger">{t('Danger')}</p>
                     <p className="mono-readout mt-1 text-xl font-semibold text-danger">
                       {fmtAdc(device.thresholds.dangerAdc)}
                     </p>
-                    <p className="text-[9px] text-ink-faint">raw ADC</p>
+                     <p className="text-[9px] text-ink-faint">{t('raw ADC')}</p>
                   </div>
                 </div>
                 <div className="rounded border border-border bg-surface-deep/40 p-3">
                   <div className="flex items-start gap-2">
                     <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
                     <p className="text-[10px] leading-relaxed text-ink-faint">
-                      Thresholds are not universal safety limits. Configure them with a risk assessment for this
-                      installation and validate against the local alarm setpoints.
+                       {t('Thresholds are not universal safety limits. Configure them with a risk assessment for this installation and validate against the local alarm setpoints.')}
                     </p>
                   </div>
                 </div>
@@ -722,7 +725,7 @@ export default function DeviceDetailPage() {
               <CardHeader className="flex-row items-center justify-between">
                 <div>
                   <CardTitle>Calibration</CardTitle>
-                  <p className="mt-1 text-2xs text-ink-faint">Single-point linear approximation</p>
+                   <p className="mt-1 text-2xs text-ink-faint">{t('Single-point linear approximation')}</p>
                 </div>
                 <CalibrationBadge status={device.calibration.status} />
               </CardHeader>
@@ -731,15 +734,15 @@ export default function DeviceDetailPage() {
                   <>
                     <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-[11px]">
                       {[
-                        ['Clean-air ADC', fmtAdc(device.calibration.cleanAirAdc)],
-                        ['Reference ADC', fmtAdc(device.calibration.referenceAdc)],
-                        ['Reference ppm', device.calibration.referencePpm !== null ? `${device.calibration.referencePpm} ppm` : '—'],
-                        ['Slope', device.calibration.slope !== null ? device.calibration.slope.toFixed(4) : '—'],
-                        ['Calibrated by', device.calibration.calibratedBy ?? '—'],
-                        ['Calibrated at', fmtDateTime(device.calibration.calibratedAt)],
+                         ['Clean-air ADC', fmtAdc(device.calibration.cleanAirAdc)],
+                         ['Reference ADC', fmtAdc(device.calibration.referenceAdc)],
+                         ['Reference ppm', device.calibration.referencePpm !== null ? `${device.calibration.referencePpm} ppm` : '—'],
+                         ['Slope', device.calibration.slope !== null ? device.calibration.slope.toFixed(4) : '—'],
+                         ['Calibrated by', device.calibration.calibratedBy ?? '—'],
+                         ['Calibrated at', fmtDateTime(device.calibration.calibratedAt)],
                       ].map(([label, value]) => (
                         <div key={label}>
-                          <p className="label-caps">{label}</p>
+                           <p className="label-caps">{t(label)}</p>
                           <p className="mt-0.5 font-mono text-[10px] text-ink">{value}</p>
                         </div>
                       ))}
@@ -752,21 +755,20 @@ export default function DeviceDetailPage() {
                   </>
                 ) : (
                   <div className="rounded border border-warn/25 bg-warn/[0.06] p-3">
-                    <p className="text-[11px] font-medium text-warn">Raw Sensor Reading — Not Calibrated</p>
+                     <p className="text-[11px] font-medium text-warn">{t('Raw Sensor Reading — Not Calibrated')}</p>
                     <p className="mt-1 text-[10px] leading-relaxed text-ink-faint">
-                      The device has no valid reference calibration. Estimated concentration is intentionally
-                      suppressed rather than fabricated.
+                       {t('The device has no valid reference calibration. Estimated concentration is intentionally suppressed rather than fabricated.')}
                     </p>
                   </div>
                 )}
                 {canManage ? (
                   <div className="flex gap-2">
                     <Button size="sm" onClick={() => setCalibrationOpen(true)}>
-                      <FlaskConical /> {device.calibration.status === 'calibrated' ? 'Recalibrate' : 'Record calibration'}
+                       <FlaskConical /> {device.calibration.status === 'calibrated' ? t('Recalibrate') : t('Record calibration')}
                     </Button>
                     {device.calibration.status === 'calibrated' ? (
                       <Button size="sm" variant="ghost" onClick={() => setClearCalibrationOpen(true)}>
-                        Clear
+                         {t('Clear')}
                       </Button>
                     ) : null}
                   </div>
@@ -778,8 +780,8 @@ export default function DeviceDetailPage() {
           <Card>
             <CardHeader>
               <CardTitle>Actuator state</CardTitle>
-              <p className="mt-1 text-2xs text-ink-faint">
-                Last confirmed state reported by the device — not an optimistic UI toggle.
+                 <p className="mt-1 text-2xs text-ink-faint">
+                 {t('Last confirmed state reported by the device — not an optimistic UI toggle.')}
               </p>
             </CardHeader>
             <CardContent className="grid gap-3 sm:grid-cols-2">
@@ -787,8 +789,8 @@ export default function DeviceDetailPage() {
                 <div className="flex items-center gap-2">
                   <Activity className="h-3.5 w-3.5 text-ink-faint" />
                   <div>
-                    <p className="text-[11px] text-ink">Auxiliary fan</p>
-                    <p className="text-[9px] text-ink-faint">Non-safety circulation</p>
+                     <p className="text-[11px] text-ink">{t('Auxiliary fan')}</p>
+                     <p className="text-[9px] text-ink-faint">{t('Non-safety circulation')}</p>
                   </div>
                 </div>
                 <Badge variant={device.actuatorState.auxiliaryFan === 'ON' ? 'safe' : 'muted'}>
@@ -799,8 +801,8 @@ export default function DeviceDetailPage() {
                 <div className="flex items-center gap-2">
                   <CircuitBoard className="h-3.5 w-3.5 text-ink-faint" />
                   <div>
-                    <p className="text-[11px] text-ink">Status LED</p>
-                    <p className="text-[9px] text-ink-faint">Enclosure identification</p>
+                     <p className="text-[11px] text-ink">{t('Status LED')}</p>
+                     <p className="text-[9px] text-ink-faint">{t('Enclosure identification')}</p>
                   </div>
                 </div>
                 <Badge variant={device.actuatorState.statusLed === 'ON' ? 'default' : 'muted'}>
@@ -817,13 +819,13 @@ export default function DeviceDetailPage() {
               </CardHeader>
               <CardContent className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="text-[11px] font-medium text-ink">Delete this device</p>
+                   <p className="text-[11px] font-medium text-ink">{t('Delete this device')}</p>
                   <p className="mt-0.5 text-[10px] text-ink-faint">
-                    Removes telemetry, alerts and commands. This does not affect hardware safety logic.
+                     {t('Removes telemetry, alerts and commands. This does not affect hardware safety logic.')}
                   </p>
                 </div>
                 <Button variant="destructive" size="sm" onClick={() => setDeleteOpen(true)}>
-                  <Trash2 /> Delete device
+                   <Trash2 /> {t('Delete device')}
                 </Button>
               </CardContent>
             </Card>
@@ -849,9 +851,9 @@ export default function DeviceDetailPage() {
       <ConfirmDialog
         open={deleteOpen}
         onOpenChange={setDeleteOpen}
-        title={`Delete ${device.name}?`}
-        description="All stored telemetry, alerts and commands for this device are removed. This action cannot be undone."
-        confirmLabel="Delete device"
+         title={t('Delete {{name}}?', { name: device.name })}
+         description={t('All stored telemetry, alerts and commands for this device are removed. This action cannot be undone.')}
+         confirmLabel={t('Delete device')}
         tone="danger"
         pending={remove.isPending}
         onConfirm={() => remove.mutate()}
@@ -859,9 +861,9 @@ export default function DeviceDetailPage() {
       <ConfirmDialog
         open={clearCalibrationOpen}
         onOpenChange={setClearCalibrationOpen}
-        title="Clear calibration?"
-        description="ppm estimation will be disabled and the device will report raw ADC only until a new calibration is recorded."
-        confirmLabel="Clear calibration"
+         title={t('Clear calibration?')}
+         description={t('ppm estimation will be disabled and the device will report raw ADC only until a new calibration is recorded.')}
+         confirmLabel={t('Clear calibration')}
         tone="warning"
         pending={clearCalibration.isPending}
         onConfirm={() => clearCalibration.mutate()}

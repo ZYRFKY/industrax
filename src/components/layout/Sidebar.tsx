@@ -6,6 +6,7 @@ import { useAuth } from '@/providers/AuthProvider'
 import { usePermissions, useSimulatorSnapshot, useSystemMode, useWorkspace } from '@/hooks/useWorkspace'
 import { ModeBadge, StatusDot } from '@/components/domain/StatusBadge'
 import { cn } from '@/lib/utils'
+import { useLanguage } from '@/providers/LanguageProvider'
 
 export function Sidebar({
   collapsed,
@@ -23,6 +24,7 @@ export function Sidebar({
   const { mode } = useSystemMode()
   const sim = useSimulatorSnapshot()
   const { stats } = useWorkspace()
+  const { t } = useLanguage()
 
   const content = (
     <div className="flex h-full flex-col">
@@ -37,7 +39,7 @@ export function Sidebar({
                 INDUSTRAX
               </span>
               <span className="mt-1 block text-[9px] uppercase tracking-[0.22em] text-ink-faint">
-                IIoT safety platform
+                 {t('IIoT safety platform')}
               </span>
             </span>
           ) : null}
@@ -46,7 +48,7 @@ export function Sidebar({
           type="button"
           onClick={onMobileClose}
           className="rounded p-1.5 text-ink-muted hover:bg-white/5 hover:text-ink lg:hidden"
-          aria-label="Close navigation"
+           aria-label={t('Close navigation')}
         >
           <X className="h-4 w-4" />
         </button>
@@ -58,7 +60,7 @@ export function Sidebar({
           if (items.length === 0) return null
           return (
             <div key={group.label} className="mb-4">
-              {!collapsed ? <p className="label-caps mb-1.5 px-2.5">{group.label}</p> : null}
+              {!collapsed ? <p className="label-caps mb-1.5 px-2.5">{t(group.label)}</p> : null}
               <div className="space-y-0.5">
                 {items.map((item) => {
                   const Icon = item.icon
@@ -69,13 +71,13 @@ export function Sidebar({
                       to={item.to}
                       end={item.end}
                       onClick={onMobileClose}
-                      title={collapsed ? item.label : undefined}
+                      title={collapsed ? t(item.label) : undefined}
                       className={({ isActive }) =>
                         cn('nav-item relative', isActive && 'nav-item-active', collapsed && 'justify-center px-0 py-2.5')
                       }
                     >
                       <Icon className="h-4 w-4 shrink-0" />
-                      {!collapsed ? <span className="truncate">{item.label}</span> : null}
+                      {!collapsed ? <span className="truncate">{t(item.label)}</span> : null}
                       {showAlertBadge && !collapsed ? (
                         <span className="ml-auto flex h-4 min-w-4 items-center justify-center rounded bg-warn/15 px-1 font-mono text-[9px] font-semibold text-warn">
                           {stats.activeWarnings}
@@ -101,12 +103,12 @@ export function Sidebar({
               {mode === 'demo' ? (
                 <span className="flex items-center gap-1 text-[9px] uppercase tracking-label text-ink-faint">
                   <StatusDot tone={sim.running ? 'accent' : 'warning'} pulse={sim.running} />
-                  {sim.running ? 'Simulating' : 'Paused'}
+              {sim.running ? t('Simulating') : t('Paused')}
                 </span>
               ) : null}
             </div>
             <p className="mt-2 truncate text-2xs text-ink-muted">
-              {profile?.fullName} · {profile ? ROLE_LABEL[profile.role] : '—'}
+              {profile?.fullName} · {profile ? t(ROLE_LABEL[profile.role]) : '—'}
             </p>
           </div>
         ) : null}
@@ -114,10 +116,10 @@ export function Sidebar({
           type="button"
           onClick={onToggle}
           className="hidden w-full items-center justify-center gap-2 rounded px-2 py-1.5 text-2xs text-ink-faint transition-colors hover:bg-white/5 hover:text-ink lg:flex"
-          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          aria-label={collapsed ? t('Expand sidebar') : t('Collapse sidebar')}
         >
           {collapsed ? <ChevronRight className="h-3.5 w-3.5" /> : <ChevronLeft className="h-3.5 w-3.5" />}
-          {!collapsed ? 'Collapse' : null}
+          {!collapsed ? t('Collapse') : null}
         </button>
       </div>
     </div>
@@ -138,7 +140,7 @@ export function Sidebar({
         <div className="fixed inset-0 z-50 lg:hidden">
           <button
             type="button"
-            aria-label="Close navigation overlay"
+             aria-label={t('Close navigation overlay')}
             className="absolute inset-0 bg-black/65 backdrop-blur-sm"
             onClick={onMobileClose}
           />

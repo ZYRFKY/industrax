@@ -39,6 +39,7 @@ import { buildSeries } from '@/lib/analytics'
 import { fmtAdc, fmtRelative, fmtTime, fmtVoltage } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { ActivityLog } from '@/lib/types'
+import { useLanguage } from '@/providers/LanguageProvider'
 
 const ACTIVITY_ICONS: Record<ActivityLog['category'], typeof Activity> = {
   alert: AlertTriangle,
@@ -51,7 +52,8 @@ const ACTIVITY_ICONS: Record<ActivityLog['category'], typeof Activity> = {
 }
 
 export default function OverviewPage() {
-  useDocumentTitle('Operations overview')
+  const { t } = useLanguage()
+  useDocumentTitle(t('Operations overview'))
   const workspace = useWorkspace()
   const { data: activity = [] } = useActivity(8)
   const { mode } = useSystemMode()
@@ -139,19 +141,19 @@ export default function OverviewPage() {
         <PageHeader
           eyebrow="Command center"
           title="Operations overview"
-          description="Your workspace is ready. Register the first ESP32 device or use the demo simulator to explore the monitoring workflow."
+           description="Your workspace is ready. Register the first ESP32 device or use the demo simulator to explore the monitoring workflow."
         />
         <EmptyState
           icon={Radio}
-          title="No devices registered yet"
+           title="No devices registered yet"
           description="Register an ESP32 + MQ-2 node to begin monitoring, or open the demo simulator to generate labelled test telemetry."
           action={
             <div className="flex flex-wrap justify-center gap-2">
               <Button asChild>
-                <Link to="/app/devices">Register device</Link>
+                 <Link to="/app/devices">{t('Register device')}</Link>
               </Button>
               <Button asChild variant="secondary">
-                <Link to="/app/demo">Open simulator</Link>
+                 <Link to="/app/demo">{t('Open simulator')}</Link>
               </Button>
             </div>
           }
@@ -171,13 +173,13 @@ export default function OverviewPage() {
             <Select value={facilityId} onValueChange={setFacilityId}>
               <SelectTrigger className="w-[190px]">
                 <Building2 className="mr-1 h-3.5 w-3.5 text-ink-faint" />
-                <SelectValue placeholder="All facilities" />
+                 <SelectValue placeholder={t('All facilities')} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All facilities</SelectItem>
+                 <SelectItem value="all">{t('All facilities')}</SelectItem>
                 {workspace.facilities.map((facility) => (
                   <SelectItem key={facility.id} value={facility.id}>
-                    {facility.name}
+                    {t(facility.name)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -185,7 +187,7 @@ export default function OverviewPage() {
             <Button
               variant="secondary"
               size="icon"
-              aria-label="Refresh data"
+               aria-label={t('Refresh data')}
               onClick={() => void queryClient.invalidateQueries()}
             >
               <RefreshCw />
@@ -197,16 +199,16 @@ export default function OverviewPage() {
       <DemoStatusStrip />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        <StatCard label="Registered devices" value={scopedStats.total} icon={Cpu} hint="Active fleet in scope" />
+         <StatCard label="Registered devices" value={scopedStats.total} icon={Cpu} hint="Active fleet in scope" />
         <StatCard
           label="Online"
           value={scopedStats.online}
           icon={Wifi}
           tone="safe"
-          hint={`${scopedStats.offline} offline`}
+           hint={`${scopedStats.offline} ${t('offline')}`}
           footer={
             <span className="flex items-center justify-between text-[10px] text-ink-faint">
-              <span>Availability</span>
+               <span>{t('Availability')}</span>
               <span className="font-mono text-ink-muted">
                 {scopedStats.total ? Math.round((scopedStats.online / scopedStats.total) * 100) : 0}%
               </span>
@@ -234,8 +236,10 @@ export default function OverviewPage() {
           tone="accent"
           hint={
             workspace.stats.averageVoltage !== null
-              ? `≈ ${fmtVoltage(workspace.stats.averageVoltage)} across reporting devices`
-              : 'No current samples'
+               ? t('≈ {{voltage}} across reporting devices', {
+                   voltage: fmtVoltage(workspace.stats.averageVoltage),
+                 })
+               : t('No current samples')
           }
         />
       </div>
@@ -256,7 +260,7 @@ export default function OverviewPage() {
             <CardContent className="p-5">
               <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0">
-                  <p className="label-caps">Environmental condition</p>
+             <p className="label-caps">{t('Environmental condition')}</p>
                   <div className="mt-2 flex items-center gap-3">
                     <span
                       className={cn(
@@ -287,9 +291,9 @@ export default function OverviewPage() {
                           condition === 'unknown' && 'text-ink-muted',
                         )}
                       >
-                        {condition}
+                         {t(condition === 'safe' ? 'Safe' : condition === 'warning' ? 'Warning' : condition === 'danger' ? 'Danger' : 'No data')}
                       </p>
-                      <p className="mt-0.5 max-w-lg text-xs text-ink-muted">{workspace.condition.reason}</p>
+                       <p className="mt-0.5 max-w-lg text-xs text-ink-muted">{t(workspace.condition.reason)}</p>
                     </div>
                   </div>
                   <div className="mt-4 grid grid-cols-3 gap-1.5">
@@ -303,7 +307,7 @@ export default function OverviewPage() {
                           state === 'danger' && (condition === 'danger' ? 'border-danger/40 bg-danger/10 text-danger' : 'border-border text-ink-faint'),
                         )}
                       >
-                        {state}
+                         {t(state === 'safe' ? 'Safe' : state === 'warning' ? 'Warning' : 'Danger')}
                       </div>
                     ))}
                   </div>
@@ -311,20 +315,20 @@ export default function OverviewPage() {
 
                 <div className="grid shrink-0 grid-cols-2 gap-3 sm:w-64">
                   <div className="rounded border border-border bg-surface-deep/40 p-3">
-                    <p className="label-caps">Active alerts</p>
+                     <p className="label-caps">{t('Active alerts')}</p>
                     <p className="mono-readout mt-1 text-xl font-semibold">{workspace.activeAlerts.length}</p>
                   </div>
                   <div className="rounded border border-border bg-surface-deep/40 p-3">
-                    <p className="label-caps">Devices offline</p>
+                     <p className="label-caps">{t('Devices offline')}</p>
                     <p className="mono-readout mt-1 text-xl font-semibold">{workspace.stats.offlineDevices}</p>
                   </div>
                   <div className="col-span-2 rounded border border-border bg-surface-deep/40 p-3">
                     <div className="flex items-center justify-between">
-                      <p className="label-caps">Last telemetry</p>
+                       <p className="label-caps">{t('Last telemetry')}</p>
                       {lastReading ? <SourceBadge source={lastReading.source} /> : null}
                     </div>
                     <p className="mt-1 font-mono text-xs text-ink">
-                      {workspace.stats.lastUpdate ? fmtRelative(workspace.stats.lastUpdate) : 'No samples yet'}
+                        {workspace.stats.lastUpdate ? t(fmtRelative(workspace.stats.lastUpdate)) : t('No samples yet')}
                     </p>
                   </div>
                 </div>
@@ -349,7 +353,7 @@ export default function OverviewPage() {
                                 : 'muted'
                         }
                       />
-                      {facility.name}
+                      {t(facility.name)}
                       <span className="font-mono text-ink-faint">{facility.deviceCount}</span>
                     </Link>
                   ))}
@@ -362,21 +366,21 @@ export default function OverviewPage() {
           <Card>
             <CardHeader className="flex-row items-start justify-between gap-3">
               <div>
-                <CardTitle>Gas readings over time</CardTitle>
+                 <CardTitle>{t('Gas readings over time')}</CardTitle>
                 <p className="mt-1 text-2xs text-ink-faint">
-                  Raw ADC series · {selectedDevice ? selectedDevice.name : 'No device selected'}
+                    {t('Raw ADC series')} · {selectedDevice ? t(selectedDevice.name) : t('No device selected')}
                 </p>
               </div>
               <div className="flex items-center gap-2">
                 {lastReading ? <SourceBadge source={lastReading.source} /> : null}
                 <Select value={selectedDeviceId ?? undefined} onValueChange={setSelectedDeviceId}>
                   <SelectTrigger className="w-[190px]">
-                    <SelectValue placeholder="Select device" />
+                     <SelectValue placeholder={t('Select device')} />
                   </SelectTrigger>
                   <SelectContent>
                     {scopedDevices.map((device) => (
                       <SelectItem key={device.id} value={device.id}>
-                        {device.name}
+                        {t(device.name)}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -388,8 +392,8 @@ export default function OverviewPage() {
                 <EmptyState
                   compact
                   icon={Radio}
-                  title="No readings for this device yet"
-                  description="Start the demo simulator or wait for the next hardware sample. Charts never fabricate missing data."
+                   title="No readings for this device yet"
+                   description="Start the demo simulator or wait for the next hardware sample. Charts never fabricate missing data."
                 />
               ) : (
                 <GasTrendChart
@@ -402,36 +406,39 @@ export default function OverviewPage() {
 
               <div className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded border border-border bg-border sm:grid-cols-4">
                 <div className="bg-surface px-3 py-2.5">
-                  <p className="label-caps">Raw ADC</p>
+                   <p className="label-caps">{t('Raw ADC')}</p>
                   <p className="mono-readout mt-1 text-lg font-semibold">{fmtAdc(lastReading?.rawAdc ?? null)}</p>
                 </div>
                 <div className="bg-surface px-3 py-2.5">
-                  <p className="label-caps">Voltage</p>
+                   <p className="label-caps">{t('Voltage')}</p>
                   <p className="mono-readout mt-1 text-lg font-semibold">{fmtVoltage(lastReading?.voltage ?? null)}</p>
                 </div>
                 <div className="bg-surface px-3 py-2.5">
-                  <p className="label-caps">Gas classification</p>
+                   <p className="label-caps">{t('Gas classification')}</p>
                   <div className="mt-1.5">
                     <ConditionBadge condition={lastReading?.status ?? 'unknown'} />
                   </div>
                 </div>
                 <div className="bg-surface px-3 py-2.5">
-                  <p className="label-caps">Last update</p>
+                   <p className="label-caps">{t('Last update')}</p>
                   <p className="mt-1 font-mono text-xs text-ink">
                     {lastReading ? fmtTime(lastReading.timestamp) : '—'}
                   </p>
-                  <p className="text-[9px] text-ink-faint">{fmtRelative(lastReading?.timestamp)}</p>
+                   <p className="text-[9px] text-ink-faint">{t(fmtRelative(lastReading?.timestamp))}</p>
                 </div>
               </div>
               <div className="mt-3 flex items-center justify-between">
                 <p className="text-[10px] text-ink-faint">
-                  {selectedDevice?.calibration.status === 'calibrated'
-                    ? `Calibrated estimate available · thresholds ${selectedDevice.thresholds.warningAdc}/${selectedDevice.thresholds.dangerAdc} ADC`
-                    : 'Raw sensor reading — not calibrated. ppm is intentionally not estimated.'}
+                     {selectedDevice?.calibration.status === 'calibrated'
+                     ? t('Calibrated estimate available · thresholds {{warning}}/{{danger}} ADC', {
+                         warning: selectedDevice.thresholds.warningAdc,
+                         danger: selectedDevice.thresholds.dangerAdc,
+                       })
+                     : t('Raw sensor reading — not calibrated. ppm is intentionally not estimated.')}
                 </p>
                 <Button asChild variant="ghost" size="sm">
                   <Link to="/app/monitoring">
-                    Live view <ArrowRight />
+                     {t('Live view')} <ArrowRight />
                   </Link>
                 </Button>
               </div>
@@ -442,12 +449,12 @@ export default function OverviewPage() {
           <Card>
             <CardHeader className="flex-row items-center justify-between">
               <div>
-                <CardTitle>Device status</CardTitle>
-                <p className="mt-1 text-2xs text-ink-faint">Connection, freshness and gas state per registered node</p>
+                 <CardTitle>{t('Device status')}</CardTitle>
+                 <p className="mt-1 text-2xs text-ink-faint">{t('Connection, freshness and gas state per registered node')}</p>
               </div>
               <Button asChild variant="ghost" size="sm">
                 <Link to="/app/devices">
-                  All devices <ArrowRight />
+                   {t('All devices')} <ArrowRight />
                 </Link>
               </Button>
             </CardHeader>
@@ -462,8 +469,8 @@ export default function OverviewPage() {
           <Card>
             <CardHeader className="flex-row items-center justify-between">
               <div>
-                <CardTitle>Active alerts</CardTitle>
-                <p className="mt-1 text-2xs text-ink-faint">Requires operator action</p>
+                 <CardTitle>{t('Active alerts')}</CardTitle>
+                 <p className="mt-1 text-2xs text-ink-faint">{t('Requires operator action')}</p>
               </div>
               <Badge variant={activeAlerts.length ? 'warning' : 'safe'}>{activeAlerts.length}</Badge>
             </CardHeader>
@@ -471,8 +478,8 @@ export default function OverviewPage() {
               {activeAlerts.length === 0 ? (
                 <div className="px-4 py-8 text-center">
                   <CheckCircle2 className="mx-auto h-6 w-6 text-safe/70" />
-                  <p className="mt-2 text-xs font-medium text-ink">No active alerts</p>
-                  <p className="mt-1 text-[10px] text-ink-faint">All monitored conditions are within configured limits.</p>
+                   <p className="mt-2 text-xs font-medium text-ink">{t('No active alerts')}</p>
+                   <p className="mt-1 text-[10px] text-ink-faint">{t('All monitored conditions are within configured limits.')}</p>
                 </div>
               ) : (
                 activeAlerts.slice(0, 4).map((alert) => (
@@ -489,7 +496,7 @@ export default function OverviewPage() {
                   to="/app/alerts"
                   className="flex items-center justify-center gap-1 rounded px-2 py-1.5 text-[10px] text-ink-muted hover:bg-white/5 hover:text-ink"
                 >
-                  Open alert center <ArrowRight className="h-3 w-3" />
+                   {t('Open alert center')} <ArrowRight className="h-3 w-3" />
                 </Link>
               </div>
             </CardContent>
@@ -498,14 +505,14 @@ export default function OverviewPage() {
           <Card>
             <CardHeader className="flex-row items-center justify-between">
               <div>
-                <CardTitle>Recent activity</CardTitle>
-                <p className="mt-1 text-2xs text-ink-faint">Alerts, devices, commands and team events</p>
+                 <CardTitle>{t('Recent activity')}</CardTitle>
+                 <p className="mt-1 text-2xs text-ink-faint">{t('Alerts, devices, commands and team events')}</p>
               </div>
               <History className="h-3.5 w-3.5 text-ink-faint" />
             </CardHeader>
             <CardContent className="px-0 pb-0 pt-0">
               {activity.length === 0 ? (
-                <p className="px-4 py-8 text-center text-xs text-ink-faint">No activity recorded yet.</p>
+                 <p className="px-4 py-8 text-center text-xs text-ink-faint">{t('No activity recorded yet.')}</p>
               ) : (
                 <div className="divide-y divide-border/60">
                   {activity.slice(0, 7).map((entry) => {
@@ -523,9 +530,9 @@ export default function OverviewPage() {
                           <Icon className="h-2.5 w-2.5" />
                         </span>
                         <div className="min-w-0">
-                          <p className="line-clamp-2 text-[11px] leading-snug text-ink">{entry.message}</p>
+                           <p className="line-clamp-2 text-[11px] leading-snug text-ink">{t(entry.message)}</p>
                           <p className="mt-0.5 text-[9px] text-ink-faint">
-                            {entry.actorName} · {fmtRelative(entry.at)}
+                              {t(entry.actorName)} · {t(fmtRelative(entry.at))}
                           </p>
                         </div>
                       </div>
@@ -538,7 +545,7 @@ export default function OverviewPage() {
                   to="/app/history"
                   className="flex items-center justify-center gap-1 rounded px-2 py-1.5 text-[10px] text-ink-muted hover:bg-white/5 hover:text-ink"
                 >
-                  View event history <ArrowRight className="h-3 w-3" />
+                   {t('View event history')} <ArrowRight className="h-3 w-3" />
                 </Link>
               </div>
             </CardContent>
@@ -546,14 +553,14 @@ export default function OverviewPage() {
 
           <Card>
             <CardHeader>
-              <CardTitle>System pipeline</CardTitle>
-              <p className="mt-1 text-2xs text-ink-faint">Cloud path status and data provenance</p>
+               <CardTitle>{t('System pipeline')}</CardTitle>
+               <p className="mt-1 text-2xs text-ink-faint">{t('Cloud path status and data provenance')}</p>
             </CardHeader>
             <CardContent className="space-y-2.5">
               {[
                 {
-                  label: mode === 'demo' ? 'MQTT transport (mock)' : 'MQTT bridge',
-                  detail: mode === 'demo' ? 'In-memory topic bus' : 'Backend-mediated',
+                   label: mode === 'demo' ? 'MQTT transport (mock)' : 'MQTT bridge',
+                   detail: mode === 'demo' ? 'In-memory topic bus' : 'Backend-mediated',
                   tone: 'accent' as const,
                 },
                 {
@@ -575,16 +582,15 @@ export default function OverviewPage() {
                 <div key={row.label} className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
                     <StatusDot tone={row.tone} pulse={row.tone === 'accent'} />
-                    <span className="text-[11px] text-ink">{row.label}</span>
+                   <span className="text-[11px] text-ink">{t(row.label)}</span>
                   </div>
-                  <span className="text-right font-mono text-[9px] text-ink-faint">{row.detail}</span>
+                   <span className="text-right font-mono text-[9px] text-ink-faint">{t(row.detail)}</span>
                 </div>
               ))}
               <div className="mt-3 flex items-start gap-2 rounded border border-border bg-surface-deep/40 p-2.5">
                 <ShieldAlert className="mt-0.5 h-3 w-3 shrink-0 text-warn" />
                 <p className="text-[9px] leading-relaxed text-ink-faint">
-                  Device-local alarm logic is independent. Cloud loss does not disable the ESP32 buzzer, relay or
-                  interlock.
+                   {t('Device-local alarm logic is independent. Cloud loss does not disable the ESP32 buzzer, relay or interlock.')}
                 </p>
               </div>
             </CardContent>

@@ -5,6 +5,7 @@ import { fmtRelative } from '@/lib/format'
 import type { Alert, Device } from '@/lib/types'
 import { ALERT_TYPE_LABEL } from '@/lib/constants'
 import { cn } from '@/lib/utils'
+import { useLanguage } from '@/providers/LanguageProvider'
 
 export function AlertListRow({
   alert,
@@ -22,6 +23,7 @@ export function AlertListRow({
     : alert.type === 'device_offline' || alert.type === 'stale_data'
       ? WifiOff
       : AlertTriangle
+  const { t } = useLanguage()
   return (
     <Link
       to={`/app/alerts?alert=${alert.id}`}
@@ -45,19 +47,19 @@ export function AlertListRow({
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex items-start justify-between gap-2">
-          <span className="line-clamp-1 text-xs font-medium text-ink group-hover:text-accent">{alert.title}</span>
+           <span className="line-clamp-1 text-xs font-medium text-ink group-hover:text-accent">{t(alert.title)}</span>
           <ArrowUpRight className="mt-0.5 h-3 w-3 shrink-0 text-ink-faint opacity-0 transition-opacity group-hover:opacity-100" />
         </span>
         <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-ink-faint">
-          <span className="uppercase tracking-label">{ALERT_TYPE_LABEL[alert.type] ?? alert.type}</span>
+           <span className="uppercase tracking-label">{t(ALERT_TYPE_LABEL[alert.type] ?? alert.type)}</span>
           {device ? (
             <>
               <span className="text-border-strong">·</span>
-              <span className="truncate">{device.name}</span>
+               <span className="truncate">{t(device.name)}</span>
             </>
           ) : null}
           <span className="text-border-strong">·</span>
-          <span className="font-mono">{fmtRelative(alert.createdAt)}</span>
+           <span className="font-mono">{t(fmtRelative(alert.createdAt))}</span>
         </span>
       </span>
       {showStatus ? (

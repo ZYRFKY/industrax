@@ -1,5 +1,6 @@
 import * as React from 'react'
 import { cn } from '@/lib/utils'
+import { useLanguage } from '@/providers/LanguageProvider'
 
 const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
@@ -20,16 +21,26 @@ const CardHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDiv
 CardHeader.displayName = 'CardHeader'
 
 const CardTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTMLHeadingElement>>(
-  ({ className, ...props }, ref) => (
-    <h3 ref={ref} className={cn('text-sm font-semibold tracking-tight text-ink', className)} {...props} />
-  ),
+  ({ className, children, ...props }, ref) => {
+    const { t } = useLanguage()
+    return (
+      <h3 ref={ref} className={cn('text-sm font-semibold tracking-tight text-ink', className)} {...props}>
+        {typeof children === 'string' ? t(children) : children}
+      </h3>
+    )
+  },
 )
 CardTitle.displayName = 'CardTitle'
 
 const CardDescription = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(
-  ({ className, ...props }, ref) => (
-    <p ref={ref} className={cn('text-xs leading-relaxed text-ink-muted', className)} {...props} />
-  ),
+  ({ className, children, ...props }, ref) => {
+    const { t } = useLanguage()
+    return (
+      <p ref={ref} className={cn('text-xs leading-relaxed text-ink-muted', className)} {...props}>
+        {typeof children === 'string' ? t(children) : children}
+      </p>
+    )
+  },
 )
 CardDescription.displayName = 'CardDescription'
 

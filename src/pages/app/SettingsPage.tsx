@@ -26,6 +26,7 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { repository } from '@/iot'
 import { recordActivity } from '@/lib/audit'
 import type { OrganizationSettings } from '@/lib/types'
+import { useLanguage } from '@/providers/LanguageProvider'
 
 const schema = z
   .object({
@@ -65,7 +66,8 @@ function toValues(name: string, settings: OrganizationSettings): FormValues {
 }
 
 export default function SettingsPage() {
-  useDocumentTitle('Application settings')
+  const { t } = useLanguage()
+  useDocumentTitle(t('Application settings'))
   const { profile } = useAuth()
   const { data: organization, isLoading } = useOrganization()
   const { can } = usePermissions()
@@ -126,14 +128,14 @@ export default function SettingsPage() {
     },
     onSuccess: (updated) => {
       reset(toValues(updated.name, updated.settings))
-      toast({ title: 'Settings saved', description: 'New defaults apply to future device evaluations and registrations.', variant: 'success' })
+         toast({ title: t('Settings saved'), description: t('New defaults apply to future device evaluations and registrations.'), variant: 'success' })
       void queryClient.invalidateQueries({ queryKey: ['organization'] })
       void queryClient.invalidateQueries({ queryKey: ['activity'] })
     },
     onError: (error) =>
       toast({
-        title: 'Unable to save settings',
-        description: error instanceof Error ? error.message : 'Unexpected error.',
+         title: t('Unable to save settings'),
+         description: error instanceof Error ? t(error.message) : t('Unexpected error.'),
         variant: 'danger',
       }),
   })
@@ -151,22 +153,22 @@ export default function SettingsPage() {
         }
       />
 
-      {isLoading ? <p className="py-12 text-center text-xs text-ink-faint">Loading organization settings…</p> : null}
+       {isLoading ? <p className="py-12 text-center text-xs text-ink-faint">{t('Loading organization settings…')}</p> : null}
 
       <form onSubmit={handleSubmit((values) => mutation.mutate(values))} className="space-y-4" noValidate>
         <Card>
           <CardHeader>
             <CardTitle>Organization identity</CardTitle>
-            <p className="mt-1 text-2xs text-ink-faint">Shown in the workspace shell, reports and notification context.</p>
+               <p className="mt-1 text-2xs text-ink-faint">{t('Shown in the workspace shell, reports and notification context.')}</p>
           </CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-2">
             <FormField label="Organization name" htmlFor="org-name" error={errors.name?.message}>
               <Input id="org-name" disabled={!editable} {...register('name')} />
             </FormField>
             <div className="rounded border border-border bg-surface-deep/35 p-3">
-              <p className="label-caps">Plan</p>
+               <p className="label-caps">{t('Plan')}</p>
               <p className="mt-1 text-xs font-medium text-ink">{organization?.plan ?? '—'}</p>
-              <p className="mt-1 text-[10px] text-ink-faint">Plan changes are handled by platform administration.</p>
+               <p className="mt-1 text-[10px] text-ink-faint">{t('Plan changes are handled by platform administration.')}</p>
             </div>
             <FormField label="Timezone" htmlFor="timezone" hint="IANA name, e.g. Europe/Stockholm" error={errors.timezone?.message}>
               <Input id="timezone" disabled={!editable} {...register('timezone')} />
@@ -186,7 +188,7 @@ export default function SettingsPage() {
               <Settings2 className="mt-0.5 h-4 w-4 text-accent" />
               <div>
                 <CardTitle>Monitoring defaults</CardTitle>
-                <p className="mt-1 text-2xs text-ink-faint">Raw ADC and freshness defaults used when a device has no more specific configuration.</p>
+                 <p className="mt-1 text-2xs text-ink-faint">{t('Raw ADC and freshness defaults used when a device has no more specific configuration.')}</p>
               </div>
             </div>
           </CardHeader>
@@ -212,7 +214,7 @@ export default function SettingsPage() {
               <TimerReset className="mt-0.5 h-4 w-4 text-accent" />
               <div>
                 <CardTitle>Commands and retention</CardTitle>
-                <p className="mt-1 text-2xs text-ink-faint">Operational timeouts and the high-frequency telemetry retention window.</p>
+                 <p className="mt-1 text-2xs text-ink-faint">{t('Operational timeouts and the high-frequency telemetry retention window.')}</p>
               </div>
             </div>
           </CardHeader>
@@ -231,8 +233,8 @@ export default function SettingsPage() {
             <CardContent className="flex items-start gap-2 p-4">
               <Database className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
               <div>
-                <p className="text-xs font-medium text-ink">Data isolation</p>
-                <p className="mt-1 text-[10px] leading-relaxed text-ink-faint">Every operational record is scoped to an organization. Live mode applies RLS policies on every table.</p>
+                 <p className="text-xs font-medium text-ink">{t('Data isolation')}</p>
+                 <p className="mt-1 text-[10px] leading-relaxed text-ink-faint">{t('Every operational record is scoped to an organization. Live mode applies RLS policies on every table.')}</p>
               </div>
             </CardContent>
           </Card>
@@ -240,8 +242,8 @@ export default function SettingsPage() {
             <CardContent className="flex items-start gap-2 p-4">
               <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-safe" />
               <div>
-                <p className="text-xs font-medium text-ink">Local safety boundary</p>
-                <p className="mt-1 text-[10px] leading-relaxed text-ink-faint">Cloud settings never disable device-local alarm, relay or interlock logic.</p>
+                 <p className="text-xs font-medium text-ink">{t('Local safety boundary')}</p>
+                 <p className="mt-1 text-[10px] leading-relaxed text-ink-faint">{t('Cloud settings never disable device-local alarm, relay or interlock logic.')}</p>
               </div>
             </CardContent>
           </Card>
@@ -249,8 +251,8 @@ export default function SettingsPage() {
             <CardContent className="flex items-start gap-2 p-4">
               <Lock className="mt-0.5 h-4 w-4 shrink-0 text-warn" />
               <div>
-                <p className="text-xs font-medium text-ink">Admin-only changes</p>
-                <p className="mt-1 text-[10px] leading-relaxed text-ink-faint">{editable ? 'You can update these organization defaults.' : 'Only organization administrators can update these defaults.'}</p>
+                 <p className="text-xs font-medium text-ink">{t('Admin-only changes')}</p>
+                 <p className="mt-1 text-[10px] leading-relaxed text-ink-faint">{editable ? t('You can update these organization defaults.') : t('Only organization administrators can update these defaults.')}</p>
               </div>
             </CardContent>
           </Card>
@@ -258,11 +260,11 @@ export default function SettingsPage() {
 
         <div className="flex items-center justify-between gap-3">
           <p className="flex items-center gap-1.5 text-[10px] text-ink-faint">
-            <Info className="h-3 w-3" /> Device thresholds override these defaults after registration.
+             <Info className="h-3 w-3" /> {t('Device thresholds override these defaults after registration.')}
           </p>
           {editable ? (
             <Button type="submit" disabled={mutation.isPending || !organization}>
-              <Save /> {mutation.isPending ? 'Saving…' : 'Save settings'}
+               <Save /> {mutation.isPending ? t('Saving…') : t('Save settings')}
             </Button>
           ) : null}
         </div>

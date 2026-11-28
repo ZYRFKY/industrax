@@ -41,6 +41,7 @@ import {
 import { downloadBlob } from '@/lib/utils'
 import { fmtAdc, fmtRelative } from '@/lib/format'
 import type { SensorReading } from '@/lib/types'
+import { useLanguage } from '@/providers/LanguageProvider'
 
 const PERIODS = [
   { value: '1', label: 'Last 24 hours', days: 1 },
@@ -50,7 +51,8 @@ const PERIODS = [
 ]
 
 export default function AnalyticsPage() {
-  useDocumentTitle('Analytics')
+  const { t } = useLanguage()
+  useDocumentTitle(t('Analytics'))
   const workspace = useWorkspace()
   const [periodValue, setPeriodValue] = useState('7')
   const [facilityId, setFacilityId] = useState('all')
@@ -154,9 +156,9 @@ export default function AnalyticsPage() {
           <div className="flex items-center gap-2">
             <CalendarDays className="h-3.5 w-3.5 text-ink-faint" />
             <div>
-              <p className="text-xs font-medium text-ink">Analysis scope</p>
+               <p className="text-xs font-medium text-ink">{t('Analysis scope')}</p>
               <p className="text-[10px] text-ink-faint">
-                {period.label} · {periodReadings.length.toLocaleString()} samples in the selected view
+                 {t(period.label)} · {periodReadings.length.toLocaleString()} {t('samples in the selected view')}
               </p>
             </div>
           </div>
@@ -181,7 +183,7 @@ export default function AnalyticsPage() {
                 <SelectItem value="all">All facilities</SelectItem>
                 {workspace.facilities.map((facility) => (
                   <SelectItem key={facility.id} value={facility.id}>
-                    {facility.name}
+                    {t(facility.name)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -194,7 +196,7 @@ export default function AnalyticsPage() {
                 <SelectItem value="all">All devices</SelectItem>
                 {filteredDevices.map((device) => (
                   <SelectItem key={device.id} value={device.id}>
-                    {device.name}
+                    {t(device.name)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -206,7 +208,7 @@ export default function AnalyticsPage() {
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <StatCard label="Samples" value={summary.count.toLocaleString()} icon={Radio} hint={isLoading ? 'Loading telemetry…' : period.label} />
         <StatCard label="Average raw ADC" value={fmtAdc(summary.avg)} icon={Gauge} tone="accent" hint="Mean of stored samples" />
-        <StatCard label="Peak raw ADC" value={fmtAdc(summary.max)} icon={TrendingUp} tone={summary.max && summary.max >= workspace.settings.defaultDangerAdc ? 'danger' : 'warning'} hint="Highest recorded sample" />
+          <StatCard label="Peak raw ADC" value={fmtAdc(summary.max)} icon={TrendingUp} tone={summary.max && summary.max >= workspace.settings.defaultDangerAdc ? 'danger' : 'warning'} hint="Highest recorded sample" />
         <StatCard label="Alert events" value={frequency.reduce((sum, entry) => sum + entry.warning + entry.critical, 0)} icon={AlertTriangle} tone="warning" hint="Created in selected period" />
         <StatCard label="Telemetry sources" value={new Set(periodReadings.map((reading) => reading.source)).size} icon={Activity} hint="Demo and/or hardware" />
       </div>
@@ -215,8 +217,8 @@ export default function AnalyticsPage() {
         <Card className="xl:col-span-2">
           <CardHeader className="flex-row items-center justify-between">
             <div>
-              <CardTitle>Gas reading trend</CardTitle>
-              <p className="mt-1 text-2xs text-ink-faint">Raw ADC across the selected devices and facilities</p>
+             <CardTitle>Gas reading trend</CardTitle>
+               <p className="mt-1 text-2xs text-ink-faint">{t('Raw ADC across the selected devices and facilities')}</p>
             </div>
             <Badge variant="muted">ADC · not ppm</Badge>
           </CardHeader>
@@ -238,8 +240,8 @@ export default function AnalyticsPage() {
         <Card>
           <CardHeader className="flex-row items-center justify-between">
             <div>
-              <CardTitle>Daily averages</CardTitle>
-              <p className="mt-1 text-2xs text-ink-faint">Days with stored samples only</p>
+             <CardTitle>Daily averages</CardTitle>
+               <p className="mt-1 text-2xs text-ink-faint">{t('Days with stored samples only')}</p>
             </div>
             <Badge variant="muted">{daily.length} days</Badge>
           </CardHeader>
@@ -252,8 +254,8 @@ export default function AnalyticsPage() {
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Weekly comparison</CardTitle>
-            <p className="mt-1 text-2xs text-ink-faint">Current seven days compared with the previous seven days</p>
+             <CardTitle>Weekly comparison</CardTitle>
+             <p className="mt-1 text-2xs text-ink-faint">{t('Current seven days compared with the previous seven days')}</p>
           </CardHeader>
           <CardContent className="pt-1">
             <WeeklyComparisonChart data={comparison} height={250} />
@@ -261,8 +263,8 @@ export default function AnalyticsPage() {
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Alert frequency</CardTitle>
-            <p className="mt-1 text-2xs text-ink-faint">Warning and critical alert creation by day</p>
+             <CardTitle>Alert frequency</CardTitle>
+             <p className="mt-1 text-2xs text-ink-faint">{t('Warning and critical alert creation by day')}</p>
           </CardHeader>
           <CardContent className="pt-1">
             <AlertFrequencyChart data={frequency} height={250} />
@@ -274,8 +276,8 @@ export default function AnalyticsPage() {
         <Card className="lg:col-span-2">
           <CardHeader className="flex-row items-center justify-between">
             <div>
-              <CardTitle>Device uptime and telemetry coverage</CardTitle>
-              <p className="mt-1 text-2xs text-ink-faint">Coverage is the share of expected hours with at least one stored sample</p>
+               <CardTitle>Device uptime and telemetry coverage</CardTitle>
+               <p className="mt-1 text-2xs text-ink-faint">{t('Coverage is the share of expected hours with at least one stored sample')}</p>
             </div>
             <Badge variant="muted">{Math.min(period.days, 30)} day view</Badge>
           </CardHeader>
@@ -289,8 +291,8 @@ export default function AnalyticsPage() {
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Incident distribution</CardTitle>
-            <p className="mt-1 text-2xs text-ink-faint">Incident workflow states in the selected period</p>
+             <CardTitle>Incident distribution</CardTitle>
+             <p className="mt-1 text-2xs text-ink-faint">{t('Incident workflow states in the selected period')}</p>
           </CardHeader>
           <CardContent className="pt-1">
             {incidents.length > 0 ? <IncidentPieChart data={incidents} height={220} /> : <EmptyState compact icon={ShieldAlert} title="No incidents" />}
@@ -300,24 +302,24 @@ export default function AnalyticsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Facility safety statistics</CardTitle>
-          <p className="mt-1 text-2xs text-ink-faint">Alert events and registered device count by facility</p>
+           <CardTitle>Facility safety statistics</CardTitle>
+           <p className="mt-1 text-2xs text-ink-faint">{t('Alert events and registered device count by facility')}</p>
         </CardHeader>
         <CardContent className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {safetyStats.map((entry) => (
             <div key={entry.name} className="rounded border border-border bg-surface-deep/35 p-3">
-              <p className="truncate text-xs font-medium text-ink">{entry.name}</p>
+              <p className="truncate text-xs font-medium text-ink">{t(entry.name)}</p>
               <div className="mt-2 grid grid-cols-3 gap-1.5 text-center">
                 <div>
-                  <p className="label-caps">Devices</p>
+                   <p className="label-caps">{t('Devices')}</p>
                   <p className="mono-readout mt-1 text-sm">{entry.devices}</p>
                 </div>
                 <div>
-                  <p className="label-caps text-warn">Warn</p>
+                   <p className="label-caps text-warn">{t('Warn')}</p>
                   <p className="mono-readout mt-1 text-sm text-warn">{entry.warnings}</p>
                 </div>
                 <div>
-                  <p className="label-caps text-danger">Critical</p>
+                   <p className="label-caps text-danger">{t('Critical')}</p>
                   <p className="mono-readout mt-1 text-sm text-danger">{entry.critical}</p>
                 </div>
               </div>
@@ -329,7 +331,7 @@ export default function AnalyticsPage() {
 
       <p className="flex items-center gap-2 text-[10px] text-ink-faint">
         <Activity className="h-3 w-3" />
-        Last telemetry update {fmtRelative(workspace.stats.lastUpdate)}. Calibrated ppm estimates are shown only when the device calibration record is active.
+          {t('Last telemetry update')} {t(fmtRelative(workspace.stats.lastUpdate))}. {t('Calibrated ppm estimates are shown only when the device calibration record is active.')}
       </p>
     </div>
   )

@@ -38,9 +38,11 @@ import { recordActivity } from '@/lib/audit'
 import { FACILITY_TYPE_LABEL } from '@/lib/constants'
 import type { Facility } from '@/lib/types'
 import { cn } from '@/lib/utils'
+import { useLanguage } from '@/providers/LanguageProvider'
 
 export default function FacilitiesPage() {
-  useDocumentTitle('Facility management')
+  const { t } = useLanguage()
+  useDocumentTitle(t('Facility management'))
   const workspace = useWorkspace()
   const { can } = usePermissions()
   const { profile } = useAuth()
@@ -75,15 +77,15 @@ export default function FacilitiesPage() {
       })
     },
     onSuccess: () => {
-      toast({ title: 'Facility removed', description: 'Devices were unassigned, not deleted.', variant: 'success' })
+       toast({ title: t('Facility removed'), description: t('Devices were unassigned, not deleted.'), variant: 'success' })
       void queryClient.invalidateQueries({ queryKey: ['facilities'] })
       void queryClient.invalidateQueries({ queryKey: ['devices'] })
       setDeleting(null)
     },
     onError: (error) =>
       toast({
-        title: 'Unable to remove facility',
-        description: error instanceof Error ? error.message : 'Unexpected error.',
+         title: t('Unable to remove facility'),
+         description: error instanceof Error ? t(error.message) : t('Unexpected error.'),
         variant: 'danger',
       }),
   })
@@ -103,7 +105,7 @@ export default function FacilitiesPage() {
                 setFormOpen(true)
               }}
             >
-              <Plus /> Create facility
+               <Plus /> {t('Create facility')}
             </Button>
           ) : undefined
         }
@@ -111,7 +113,7 @@ export default function FacilitiesPage() {
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Facilities" value={stats.total} icon={Building2} hint="Monitored areas" />
-        <StatCard label="Devices" value={stats.devices} icon={Cpu} tone="accent" hint={`${stats.unassigned} unassigned`} />
+         <StatCard label="Devices" value={stats.devices} icon={Cpu} tone="accent" hint={`${stats.unassigned} ${t('unassigned')}`} />
         <StatCard
           label="Active alerts"
           value={stats.alerts}
@@ -136,7 +138,7 @@ export default function FacilitiesPage() {
           action={
             can('facility.manage') ? (
               <Button onClick={() => setFormOpen(true)}>
-                <Plus /> Create facility
+                 <Plus /> {t('Create facility')}
               </Button>
             ) : undefined
           }
@@ -176,11 +178,11 @@ export default function FacilitiesPage() {
                           to={`/app/facilities/${facility.id}`}
                           className="truncate text-sm font-semibold text-ink hover:text-accent"
                         >
-                          {facility.name}
+                          {t(facility.name)}
                         </Link>
                       </div>
                       <p className="mt-0.5 font-mono text-[10px] text-ink-faint">
-                        {facility.code} · {FACILITY_TYPE_LABEL[facility.type]}
+                           {facility.code} · {t(FACILITY_TYPE_LABEL[facility.type])}
                       </p>
                     </div>
                     <div className="flex shrink-0 items-center gap-1">
@@ -188,7 +190,7 @@ export default function FacilitiesPage() {
                       {can('facility.manage') ? (
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon-sm" aria-label={`Actions for ${facility.name}`}>
+                              <Button variant="ghost" size="icon-sm" aria-label={t('Actions for {{name}}', { name: t(facility.name) })}>
                               <MoreHorizontal />
                             </Button>
                           </DropdownMenuTrigger>
@@ -199,11 +201,11 @@ export default function FacilitiesPage() {
                                 setFormOpen(true)
                               }}
                             >
-                              <Pencil /> Edit facility
+                               <Pencil /> {t('Edit facility')}
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
                             <DropdownMenuItem className="text-danger focus:text-danger" onClick={() => setDeleting(facility)}>
-                              <Trash2 /> Delete facility
+                               <Trash2 /> {t('Delete facility')}
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -213,20 +215,20 @@ export default function FacilitiesPage() {
 
                   <p className="mt-3 flex items-center gap-1.5 text-[10px] text-ink-faint">
                     <MapPin className="h-3 w-3" />
-                    {facility.location || 'Location not recorded'}
+                      {facility.location ? t(facility.location) : t('Location not recorded')}
                   </p>
 
                   <div className="mt-3 grid grid-cols-3 gap-px overflow-hidden rounded border border-border bg-border">
                     <div className="bg-surface-deep/50 px-2.5 py-2">
-                      <p className="label-caps">Devices</p>
+                       <p className="label-caps">{t('Devices')}</p>
                       <p className="mono-readout mt-0.5 text-sm font-semibold">{facility.deviceCount}</p>
                     </div>
                     <div className="bg-surface-deep/50 px-2.5 py-2">
-                      <p className="label-caps">Online</p>
+                       <p className="label-caps">{t('Online')}</p>
                       <p className="mono-readout mt-0.5 text-sm font-semibold text-safe">{facility.onlineCount}</p>
                     </div>
                     <div className="bg-surface-deep/50 px-2.5 py-2">
-                      <p className="label-caps">Alerts</p>
+                       <p className="label-caps">{t('Alerts')}</p>
                       <p
                         className={cn(
                           'mono-readout mt-0.5 text-sm font-semibold',
@@ -252,32 +254,32 @@ export default function FacilitiesPage() {
                               device.status === 'online' ? 'text-safe' : 'text-ink-faint',
                             )}
                           />
-                          <span className="truncate text-[10px] text-ink-muted">{device.name}</span>
+                          <span className="truncate text-[10px] text-ink-muted">{t(device.name)}</span>
                         </span>
                         <span className="font-mono text-[9px] text-ink-faint">
                           {device.latestReading?.rawAdc !== undefined && device.latestReading?.rawAdc !== null
                             ? `${device.latestReading.rawAdc} ADC`
-                            : 'no data'}
+                             : t('no data')}
                         </span>
                       </Link>
                     ))}
                     {devices.length > 3 ? (
-                      <p className="text-[9px] text-ink-faint">+{devices.length - 3} more devices</p>
+                       <p className="text-[9px] text-ink-faint">+{devices.length - 3} {t('more devices')}</p>
                     ) : null}
                     {devices.length === 0 ? (
                       <p className="rounded border border-dashed border-border px-2 py-2 text-center text-[9px] text-ink-faint">
-                        No devices assigned
+                         {t('No devices assigned')}
                       </p>
                     ) : null}
                   </div>
 
                   <div className="mt-3 flex items-center justify-between border-t border-border pt-2.5">
-                    <Badge variant="muted">{FACILITY_TYPE_LABEL[facility.type]}</Badge>
+                     <Badge variant="muted">{t(FACILITY_TYPE_LABEL[facility.type])}</Badge>
                     <Link
                       to={`/app/facilities/${facility.id}`}
                       className="inline-flex items-center gap-1 text-[10px] font-medium text-accent hover:underline"
                     >
-                      Open facility <ArrowRight className="h-3 w-3" />
+                       {t('Open facility')} <ArrowRight className="h-3 w-3" />
                     </Link>
                   </div>
                 </CardContent>
@@ -301,9 +303,9 @@ export default function FacilitiesPage() {
         onOpenChange={(open) => {
           if (!open) setDeleting(null)
         }}
-        title={deleting ? `Delete ${deleting.name}?` : 'Delete facility?'}
-        description="Devices assigned to this facility become unassigned. Their telemetry and alerts are retained."
-        confirmLabel="Delete facility"
+         title={deleting ? t('Delete {{name}}?', { name: deleting.name }) : t('Delete facility?')}
+         description={t('Devices assigned to this facility become unassigned. Their telemetry and alerts are retained.')}
+         confirmLabel={t('Delete facility')}
         tone="danger"
         pending={remove.isPending}
         onConfirm={() => {

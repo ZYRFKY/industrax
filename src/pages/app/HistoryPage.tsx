@@ -29,6 +29,7 @@ import { fmtDateTime, fmtRelative } from '@/lib/format'
 import { downloadBlob } from '@/lib/utils'
 import type { ActivityLog, Alert, DeviceCommand, Incident } from '@/lib/types'
 import { cn } from '@/lib/utils'
+import { useLanguage } from '@/providers/LanguageProvider'
 
 type EventKind = 'alert' | 'incident' | 'command' | 'activity'
 type TimelineEvent = {
@@ -106,7 +107,8 @@ function fromActivity(entry: ActivityLog): TimelineEvent {
 }
 
 export default function HistoryPage() {
-  useDocumentTitle('Event history')
+  const { t } = useLanguage()
+  useDocumentTitle(t('Event history'))
   const workspace = useWorkspace()
   const { data: activity = [] } = useActivity(200)
   const { data: commands = [] } = useCommands()
@@ -116,7 +118,7 @@ export default function HistoryPage() {
   const [period, setPeriod] = useState('30')
 
   const events = useMemo(() => {
-    const deviceName = (id: string | null) => workspace.devices.find((device) => device.id === id)?.name ?? 'Unknown device'
+     const deviceName = (id: string | null) => workspace.devices.find((device) => device.id === id)?.name ?? t('Unknown device')
     const all: TimelineEvent[] = [
       ...workspace.alerts.map((alert) => fromAlert(alert, deviceName(alert.deviceId))),
       ...workspace.incidents.map((incident) => fromIncident(incident, deviceName(incident.deviceId))),
@@ -134,7 +136,7 @@ export default function HistoryPage() {
         return `${event.title} ${event.detail} ${event.actor} ${event.meta}`.toLowerCase().includes(term)
       })
       .sort((a, b) => b.at.localeCompare(a.at))
-  }, [workspace.alerts, workspace.devices, workspace.incidents, commands, activity, period, kind, severity, search])
+  }, [workspace.alerts, workspace.devices, workspace.incidents, commands, activity, period, kind, severity, search, t])
 
   const stats = useMemo(
     () => ({
@@ -189,7 +191,7 @@ export default function HistoryPage() {
           <div key={item.label} className="rounded-md border border-border bg-surface px-3 py-2.5">
             <div className="flex items-center gap-1.5">
               <item.icon className={cn('h-3.5 w-3.5', item.tone)} />
-              <p className="label-caps">{item.label}</p>
+               <p className="label-caps">{t(item.label)}</p>
             </div>
             <p className={cn('mono-readout mt-1 text-lg font-semibold', item.tone)}>{item.value}</p>
           </div>
@@ -204,7 +206,7 @@ export default function HistoryPage() {
               <Input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search event, device, actor or detail…"
+                 placeholder={t('Search event, device, actor or detail…')}
                 className="pl-8"
               />
             </div>
@@ -256,7 +258,7 @@ export default function HistoryPage() {
             <Activity className="h-3.5 w-3.5 text-ink-faint" />
             <CardTitle>Chronological record</CardTitle>
           </div>
-          <span className="text-[10px] text-ink-faint">{events.length} matching events</span>
+           <span className="text-[10px] text-ink-faint">{events.length} {t('matching events')}</span>
         </CardHeader>
         <CardContent className="p-0">
           {events.length === 0 ? (
@@ -285,18 +287,18 @@ export default function HistoryPage() {
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-xs font-medium text-ink">{event.title}</span>
+                         <span className="text-xs font-medium text-ink">{t(event.title)}</span>
                         <Badge variant={event.kind === 'incident' ? 'danger' : event.kind === 'alert' ? 'warning' : 'muted'}>
                           {KIND_LABEL[event.kind]}
                         </Badge>
                       </span>
-                      <span className="mt-1 block text-[10px] leading-relaxed text-ink-muted">{event.detail}</span>
+                       <span className="mt-1 block text-[10px] leading-relaxed text-ink-muted">{t(event.detail)}</span>
                       <span className="mt-1.5 flex flex-wrap gap-x-2 gap-y-1 text-[9px] text-ink-faint">
-                        <span>{event.actor}</span>
+                         <span>{t(event.actor)}</span>
                         <span>·</span>
-                        <span>{event.meta}</span>
+                         <span>{t(event.meta)}</span>
                         <span>·</span>
-                        <span>{fmtRelative(event.at)}</span>
+                         <span>{t(fmtRelative(event.at))}</span>
                       </span>
                     </span>
                     <span className="hidden shrink-0 text-right sm:block">

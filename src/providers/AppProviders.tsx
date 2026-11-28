@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { TooltipProvider } from '@radix-ui/react-tooltip'
 import { useState, type ReactNode } from 'react'
 import { AuthProvider } from './AuthProvider'
+import { LanguageProvider } from './LanguageProvider'
 import { RealtimeProvider } from './RealtimeProvider'
 import { ToastProvider } from './ToastProvider'
 
@@ -23,13 +24,15 @@ export function AppProviders({ children }: { children: ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider delayDuration={200}>
-        <ToastProvider>
-          <AuthProvider>
-            <RealtimeProvider>{children}</RealtimeProvider>
-          </AuthProvider>
-        </ToastProvider>
-      </TooltipProvider>
+      <LanguageProvider>
+        <TooltipProvider delayDuration={200}>
+          <ToastProvider>
+            <AuthProvider>
+              <RealtimeProvider>{children}</RealtimeProvider>
+            </AuthProvider>
+          </ToastProvider>
+        </TooltipProvider>
+      </LanguageProvider>
     </QueryClientProvider>
   )
 }

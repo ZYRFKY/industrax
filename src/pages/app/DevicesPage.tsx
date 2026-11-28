@@ -42,9 +42,11 @@ import { recordActivity } from '@/lib/audit'
 import { fmtAdc, fmtRelative } from '@/lib/format'
 import { downloadBlob } from '@/lib/utils'
 import type { Device } from '@/lib/types'
+import { useLanguage } from '@/providers/LanguageProvider'
 
 export default function DevicesPage() {
-  useDocumentTitle('Device management')
+  const { t } = useLanguage()
+  useDocumentTitle(t('Device management'))
   const workspace = useWorkspace()
   const { can } = usePermissions()
   const { profile } = useAuth()
@@ -100,7 +102,7 @@ export default function DevicesPage() {
       })
     },
     onSuccess: () => {
-      toast({ title: 'Device removed', description: 'Telemetry and alerts for this device were deleted.', variant: 'success' })
+       toast({ title: t('Device removed'), description: t('Telemetry and alerts for this device were deleted.'), variant: 'success' })
       void queryClient.invalidateQueries({ queryKey: ['devices'] })
       void queryClient.invalidateQueries({ queryKey: ['readings'] })
       void queryClient.invalidateQueries({ queryKey: ['alerts'] })
@@ -108,8 +110,8 @@ export default function DevicesPage() {
     },
     onError: (error) =>
       toast({
-        title: 'Unable to remove device',
-        description: error instanceof Error ? error.message : 'Unexpected error.',
+         title: t('Unable to remove device'),
+         description: error instanceof Error ? t(error.message) : t('Unexpected error.'),
         variant: 'danger',
       }),
   })
@@ -146,7 +148,7 @@ export default function DevicesPage() {
         actions={
           <>
             <Button variant="secondary" size="sm" onClick={exportCsv}>
-              <Download /> Export CSV
+               <Download /> {t('Export CSV')}
             </Button>
             {can('device.manage') ? (
               <Button
@@ -156,7 +158,7 @@ export default function DevicesPage() {
                   setFormOpen(true)
                 }}
               >
-                <Plus /> Register device
+                 <Plus /> {t('Register device')}
               </Button>
             ) : null}
           </>
@@ -164,13 +166,13 @@ export default function DevicesPage() {
       />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Registered devices" value={stats.total} icon={Cpu} hint={`${stats.unassigned} unassigned`} />
+         <StatCard label="Registered devices" value={stats.total} icon={Cpu} hint={`${stats.unassigned} ${t('unassigned')}`} />
         <StatCard
           label="Online"
           value={stats.online}
           tone="safe"
           icon={WifiOff}
-          hint={`${stats.offline} offline`}
+           hint={`${stats.offline} ${t('offline')}`}
         />
         <StatCard
           label="Uncalibrated"
@@ -196,45 +198,45 @@ export default function DevicesPage() {
               <Input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search by name, hardware ID, location…"
+                 placeholder={t('Search by name, hardware ID, location…')}
                 className="pl-8"
-                aria-label="Search devices"
+                 aria-label={t('Search devices')}
               />
             </div>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:w-auto">
               <Select value={facilityId} onValueChange={setFacilityId}>
                 <SelectTrigger className="lg:w-[170px]">
-                  <SelectValue placeholder="Facility" />
+                   <SelectValue placeholder={t('Facility')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All facilities</SelectItem>
+                   <SelectItem value="all">{t('All facilities')}</SelectItem>
                   {workspace.facilities.map((facility) => (
                     <SelectItem key={facility.id} value={facility.id}>
-                      {facility.name}
+                      {t(facility.name)}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
               <Select value={status} onValueChange={setStatus}>
                 <SelectTrigger className="lg:w-[140px]">
-                  <SelectValue placeholder="Connection" />
+                   <SelectValue placeholder={t('Connection')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">Any status</SelectItem>
-                  <SelectItem value="online">Online</SelectItem>
-                  <SelectItem value="degraded">Degraded</SelectItem>
-                  <SelectItem value="offline">Offline</SelectItem>
+                   <SelectItem value="all">{t('Any status')}</SelectItem>
+                   <SelectItem value="online">{t('Online')}</SelectItem>
+                   <SelectItem value="degraded">{t('Degraded')}</SelectItem>
+                   <SelectItem value="offline">{t('Offline')}</SelectItem>
                 </SelectContent>
               </Select>
               <Select value={calibration} onValueChange={setCalibration}>
                 <SelectTrigger className="lg:w-[150px]">
-                  <SelectValue placeholder="Calibration" />
+                   <SelectValue placeholder={t('Calibration')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">Any calibration</SelectItem>
-                  <SelectItem value="calibrated">Calibrated</SelectItem>
-                  <SelectItem value="uncalibrated">Uncalibrated</SelectItem>
-                  <SelectItem value="expired">Expired</SelectItem>
+                   <SelectItem value="all">{t('Any calibration')}</SelectItem>
+                   <SelectItem value="calibrated">{t('Calibrated')}</SelectItem>
+                   <SelectItem value="uncalibrated">{t('Uncalibrated')}</SelectItem>
+                   <SelectItem value="expired">{t('Expired')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -250,7 +252,7 @@ export default function DevicesPage() {
           action={
             can('device.manage') ? (
               <Button onClick={() => setFormOpen(true)}>
-                <Plus /> Register device
+                 <Plus /> {t('Register device')}
               </Button>
             ) : undefined
           }
@@ -259,19 +261,19 @@ export default function DevicesPage() {
         <Card>
           <CardContent className="p-0">
             {devices.length === 0 ? (
-              <p className="px-4 py-12 text-center text-xs text-ink-faint">No devices match the current filters.</p>
+               <p className="px-4 py-12 text-center text-xs text-ink-faint">{t('No devices match the current filters.')}</p>
             ) : (
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Device</TableHead>
-                    <TableHead className="hidden lg:table-cell">Facility</TableHead>
-                    <TableHead>Connection</TableHead>
-                    <TableHead>Gas state</TableHead>
-                    <TableHead>Raw ADC</TableHead>
-                    <TableHead className="hidden xl:table-cell">Thresholds (ADC)</TableHead>
-                    <TableHead className="hidden md:table-cell">Calibration</TableHead>
-                    <TableHead className="hidden sm:table-cell">Heartbeat</TableHead>
+                     <TableHead>{t('Device')}</TableHead>
+                     <TableHead className="hidden lg:table-cell">{t('Facility')}</TableHead>
+                     <TableHead>{t('Connection')}</TableHead>
+                     <TableHead>{t('Gas state')}</TableHead>
+                     <TableHead>{t('Raw ADC')}</TableHead>
+                     <TableHead className="hidden xl:table-cell">{t('Thresholds (ADC)')}</TableHead>
+                     <TableHead className="hidden md:table-cell">{t('Calibration')}</TableHead>
+                     <TableHead className="hidden sm:table-cell">{t('Heartbeat')}</TableHead>
                     <TableHead className="w-8" />
                   </TableRow>
                 </TableHeader>
@@ -282,18 +284,18 @@ export default function DevicesPage() {
                         <Link to={`/app/devices/${device.id}`} className="group block min-w-0">
                           <span className="flex items-center gap-1.5">
                             <span className="truncate text-xs font-medium text-ink group-hover:text-accent">
-                              {device.name}
+                              {t(device.name)}
                             </span>
                             {device.latestReading ? <SourceBadge source={device.latestReading.source} /> : null}
                           </span>
                           <span className="mt-0.5 block font-mono text-[10px] text-ink-faint">
                             {device.deviceId}
-                            {device.location ? ` · ${device.location}` : ''}
+                            {device.location ? ` · ${t(device.location)}` : ''}
                           </span>
                         </Link>
                       </TableCell>
                       <TableCell className="hidden lg:table-cell">
-                        <span className="text-xs text-ink-muted">{device.facilityName ?? 'Unassigned'}</span>
+                          <span className="text-xs text-ink-muted">{device.facilityName ? t(device.facilityName) : t('Unassigned')}</span>
                       </TableCell>
                       <TableCell>
                         <DeviceStatusBadge status={device.status} />
@@ -308,7 +310,7 @@ export default function DevicesPage() {
                             ≈ {device.latestReading.estimatedPpm} ppm
                           </span>
                         ) : (
-                          <span className="ml-1 text-[9px] uppercase tracking-label text-ink-faint">raw</span>
+                           <span className="ml-1 text-[9px] uppercase tracking-label text-ink-faint">{t('raw')}</span>
                         )}
                       </TableCell>
                       <TableCell className="hidden xl:table-cell">
@@ -322,19 +324,19 @@ export default function DevicesPage() {
                         <CalibrationBadge status={device.calibration.status} />
                       </TableCell>
                       <TableCell className="hidden sm:table-cell">
-                        <span className="font-mono text-[10px] text-ink-muted">{fmtRelative(device.lastHeartbeat)}</span>
+                         <span className="font-mono text-[10px] text-ink-muted">{t(fmtRelative(device.lastHeartbeat))}</span>
                       </TableCell>
                       <TableCell>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon-sm" aria-label={`Actions for ${device.name}`}>
+                           <Button variant="ghost" size="icon-sm" aria-label={t('Actions for {{name}}', { name: device.name })}>
                               <MoreHorizontal />
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem asChild>
                               <Link to={`/app/devices/${device.id}`}>
-                                <ArrowUpRight /> Open device
+                                 <ArrowUpRight /> {t('Open device')}
                               </Link>
                             </DropdownMenuItem>
                             {can('device.manage') ? (
@@ -345,14 +347,14 @@ export default function DevicesPage() {
                                     setFormOpen(true)
                                   }}
                                 >
-                                  <Pencil /> Edit configuration
+                                   <Pencil /> {t('Edit configuration')}
                                 </DropdownMenuItem>
                                 <DropdownMenuSeparator />
                                 <DropdownMenuItem
                                   className="text-danger focus:text-danger"
                                   onClick={() => setDeleting(device)}
                                 >
-                                  <Trash2 /> Delete device
+                                   <Trash2 /> {t('Delete device')}
                                 </DropdownMenuItem>
                               </>
                             ) : null}
@@ -371,8 +373,7 @@ export default function DevicesPage() {
       <div className="flex flex-wrap items-center gap-2 text-[10px] text-ink-faint">
         <Badge variant="muted">MQ-2</Badge>
         <span>
-          Raw ADC is the primary record. Concentration estimates appear only for calibrated devices and remain
-          indicative for the specific installation.
+           {t('Raw ADC is the primary record. Concentration estimates appear only for calibrated devices and remain indicative for the specific installation.')}
         </span>
       </div>
 
@@ -391,9 +392,9 @@ export default function DevicesPage() {
         onOpenChange={(open) => {
           if (!open) setDeleting(null)
         }}
-        title={deleting ? `Delete ${deleting.name}?` : 'Delete device?'}
-        description="This removes the device, its stored telemetry, alerts and commands from the organization. Historical safety records for other devices are unaffected."
-        confirmLabel="Delete device"
+         title={deleting ? t('Delete {{name}}?', { name: deleting.name }) : t('Delete device?')}
+         description={t('This removes the device, its stored telemetry, alerts and commands from the organization. Historical safety records for other devices are unaffected.')}
+         confirmLabel={t('Delete device')}
         tone="danger"
         pending={remove.isPending}
         onConfirm={() => {

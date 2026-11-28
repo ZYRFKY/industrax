@@ -29,6 +29,7 @@ import { buildSeries, summarizeReadings } from '@/lib/analytics'
 import { fmtAdc, fmtDateTime, fmtRelative } from '@/lib/format'
 import { FACILITY_TYPE_LABEL } from '@/lib/constants'
 import { cn } from '@/lib/utils'
+import { useLanguage } from '@/providers/LanguageProvider'
 
 const PERIODS = [
   { label: '6 hours', hours: 6, bucket: 'minute' as const },
@@ -37,7 +38,8 @@ const PERIODS = [
 ]
 
 export default function FacilityDetailPage() {
-  useDocumentTitle('Facility detail')
+  const { t } = useLanguage()
+  useDocumentTitle(t('Facility detail'))
   const { id } = useParams<{ id: string }>()
   const { facility, devices, activeAlerts, incidents, settings, isLoading } = useFacilityModel(id)
   const { can } = usePermissions()
@@ -91,7 +93,7 @@ export default function FacilityDetailPage() {
   }, [facilityDevices, facilityAlerts])
 
   if (isLoading) {
-    return <p className="py-20 text-center text-xs text-ink-faint">Loading facility…</p>
+    return <p className="py-20 text-center text-xs text-ink-faint">{t('Loading facility…')}</p>
   }
 
   if (!facility) {
@@ -105,7 +107,7 @@ export default function FacilityDetailPage() {
           action={
             <Button asChild variant="secondary">
               <Link to="/app/facilities">
-                <ArrowLeft /> Back to facilities
+                 <ArrowLeft /> {t('Back to facilities')}
               </Link>
             </Button>
           }
@@ -120,18 +122,18 @@ export default function FacilityDetailPage() {
         to="/app/facilities"
         className="inline-flex items-center gap-1.5 text-[10px] text-ink-faint transition-colors hover:text-ink"
       >
-        <ArrowLeft className="h-3 w-3" /> Facility management
+         <ArrowLeft className="h-3 w-3" /> {t('Facility management')}
       </Link>
 
       <PageHeader
-        eyebrow={`${FACILITY_TYPE_LABEL[facility.type]} · ${facility.code}`}
-        title={facility.name}
-        description={facility.description || 'No facility description recorded.'}
+         eyebrow={`${t(FACILITY_TYPE_LABEL[facility.type])} · ${facility.code}`}
+         title={t(facility.name)}
+          description={facility.description ? t(facility.description) : t('No facility description recorded.')}
         actions={
           <>
             <ConditionBadge condition={facility.condition} />
             <Badge variant="outline" className="normal-case tracking-normal">
-              <MapPin className="h-3 w-3" /> {facility.location || 'No location'}
+                <MapPin className="h-3 w-3" /> {facility.location ? t(facility.location) : t('No location')}
             </Badge>
             {can('facility.manage') ? (
               <Button size="sm" onClick={() => setEditOpen(true)}>
@@ -144,8 +146,8 @@ export default function FacilityDetailPage() {
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {[
-          { label: 'Devices', value: stats.devices, icon: Cpu, tone: 'text-ink' },
-          { label: 'Online', value: stats.online, icon: Wifi, tone: 'text-safe' },
+           { label: 'Devices', value: stats.devices, icon: Cpu, tone: 'text-ink' },
+           { label: 'Online', value: stats.online, icon: Wifi, tone: 'text-safe' },
           {
             label: 'Active alerts',
             value: stats.alerts,
@@ -157,7 +159,7 @@ export default function FacilityDetailPage() {
           <div key={item.label} className="rounded-md border border-border bg-surface px-3 py-2.5">
             <div className="flex items-center gap-1.5">
               <item.icon className={cn('h-3 w-3', item.tone)} />
-              <p className="label-caps">{item.label}</p>
+               <p className="label-caps">{t(item.label)}</p>
             </div>
             <p className={cn('mono-readout mt-1 text-lg font-semibold', item.tone)}>{item.value}</p>
           </div>
@@ -170,7 +172,11 @@ export default function FacilityDetailPage() {
             <div>
               <CardTitle>Facility aggregate trend</CardTitle>
               <p className="mt-1 text-2xs text-ink-faint">
-                Mean raw ADC across {stats.reporting} reporting devices · {summary.count} samples · {period.label}
+                 {t('Mean raw ADC across {{devices}} reporting devices · {{samples}} samples · {{period}}', {
+                   devices: stats.reporting,
+                   samples: summary.count,
+                   period: t(period.label),
+                 })}
               </p>
             </div>
             <div className="flex flex-wrap gap-1">
@@ -186,7 +192,7 @@ export default function FacilityDetailPage() {
                       : 'border-border text-ink-faint hover:text-ink',
                   )}
                 >
-                  {entry.label}
+                   {t(entry.label)}
                 </button>
               ))}
             </div>
@@ -204,13 +210,13 @@ export default function FacilityDetailPage() {
             )}
             <div className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded border border-border bg-border sm:grid-cols-4">
               {[
-                ['Minimum', fmtAdc(summary.min)],
-                ['Average', fmtAdc(summary.avg)],
-                ['Maximum', fmtAdc(summary.max)],
-                ['Samples', String(summary.count)],
+                 ['Minimum', fmtAdc(summary.min)],
+                 ['Average', fmtAdc(summary.avg)],
+                 ['Maximum', fmtAdc(summary.max)],
+                 ['Samples', String(summary.count)],
               ].map(([label, value]) => (
                 <div key={label} className="bg-surface px-3 py-2.5">
-                  <p className="label-caps">{label}</p>
+                   <p className="label-caps">{t(label)}</p>
                   <p className="mono-readout mt-1 text-sm font-semibold">{value}</p>
                 </div>
               ))}
@@ -228,7 +234,7 @@ export default function FacilityDetailPage() {
               {facilityAlerts.length === 0 ? (
                 <div className="px-4 py-8 text-center">
                   <ShieldCheck className="mx-auto h-6 w-6 text-safe/70" />
-                  <p className="mt-2 text-xs text-ink">No active alerts in this facility</p>
+                   <p className="mt-2 text-xs text-ink">{t('No active alerts in this facility')}</p>
                 </div>
               ) : (
                 facilityAlerts.slice(0, 6).map((alert) => (
@@ -250,21 +256,21 @@ export default function FacilityDetailPage() {
             <CardContent className="space-y-2.5 text-[11px]">
               {[
                 ['Code', facility.code],
-                ['Type', FACILITY_TYPE_LABEL[facility.type]],
-                ['Location', facility.location || 'Not recorded'],
-                ['Created', fmtDateTime(facility.createdAt)],
-                ['Last updated', fmtDateTime(facility.updatedAt)],
-                ['Stale limit', `${settings.staleAfterSeconds}s`],
-                ['Offline limit', `${settings.offlineAfterSeconds}s`],
+                 ['Type', t(FACILITY_TYPE_LABEL[facility.type])],
+                 ['Location', facility.location || t('Not recorded')],
+                 ['Created', fmtDateTime(facility.createdAt)],
+                 ['Last updated', fmtDateTime(facility.updatedAt)],
+                 ['Stale limit', `${settings.staleAfterSeconds}s`],
+                 ['Offline limit', `${settings.offlineAfterSeconds}s`],
               ].map(([label, value]) => (
                 <div key={label} className="flex justify-between gap-3">
-                  <span className="text-ink-faint">{label}</span>
+                   <span className="text-ink-faint">{t(label)}</span>
                   <span className="text-right font-mono text-[10px] text-ink">{value}</span>
                 </div>
               ))}
               {facilityIncidents.length > 0 ? (
                 <div className="border-t border-border pt-2.5">
-                  <p className="label-caps mb-1.5">Incidents</p>
+                   <p className="label-caps mb-1.5">{t('Incidents')}</p>
                   {facilityIncidents.slice(0, 3).map((incident) => (
                     <Link
                       key={incident.id}
@@ -272,7 +278,7 @@ export default function FacilityDetailPage() {
                       className="flex items-center justify-between gap-2 py-1 text-[10px] text-ink-muted hover:text-accent"
                     >
                       <span className="truncate">
-                        {incident.reference} · {incident.title}
+                         {incident.reference} · {t(incident.title)}
                       </span>
                       <ArrowRight className="h-3 w-3 shrink-0" />
                     </Link>
@@ -288,11 +294,11 @@ export default function FacilityDetailPage() {
         <CardHeader className="flex-row items-center justify-between">
           <div>
             <CardTitle>Devices in this facility</CardTitle>
-            <p className="mt-1 text-2xs text-ink-faint">Connection, freshness and gas state</p>
+             <p className="mt-1 text-2xs text-ink-faint">{t('Connection, freshness and gas state')}</p>
           </div>
           <Button asChild variant="ghost" size="sm">
             <Link to="/app/devices">
-              All devices <ArrowRight />
+               {t('All devices')} <ArrowRight />
             </Link>
           </Button>
         </CardHeader>
@@ -313,8 +319,7 @@ export default function FacilityDetailPage() {
       <div className="flex flex-wrap items-center gap-2 text-[10px] text-ink-faint">
         <StatusDot tone={facility.condition === 'unknown' ? 'muted' : facility.condition} />
         <span>
-          Facility condition is derived from the worst active device state and open alert severity. It is not a
-          certified area classification.
+           {t('Facility condition is derived from the worst active device state and open alert severity. It is not a certified area classification.')}
         </span>
       </div>
 

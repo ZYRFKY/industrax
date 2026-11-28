@@ -37,8 +37,10 @@ import { getSensorHealth } from '@/lib/safety'
 import { fmtAdc, fmtRelative, fmtTime, fmtVoltage } from '@/lib/format'
 import type { DeviceWithFacility } from '@/lib/types'
 import { cn } from '@/lib/utils'
+import { useLanguage } from '@/providers/LanguageProvider'
 
 function ThresholdBar({ device }: { device: DeviceWithFacility }) {
+  const { t } = useLanguage()
   const reading = device.latestReading
   if (!reading) {
     return <div className="h-1.5 w-full rounded-full bg-white/[0.06]" />
@@ -64,12 +66,12 @@ function ThresholdBar({ device }: { device: DeviceWithFacility }) {
       <span
         className="absolute -top-0.5 h-2.5 w-px bg-warn/80"
         style={{ left: `${warnPct}%` }}
-        title={`Warning ${fmtAdc(device.thresholds.warningAdc)} ADC`}
+         title={t('Warning {{value}} ADC', { value: fmtAdc(device.thresholds.warningAdc) })}
       />
       <span
         className="absolute -top-0.5 h-2.5 w-px bg-danger/90"
         style={{ left: `${dangerPct}%` }}
-        title={`Danger ${fmtAdc(device.thresholds.dangerAdc)} ADC`}
+         title={t('Danger {{value}} ADC', { value: fmtAdc(device.thresholds.dangerAdc) })}
       />
     </div>
   )
@@ -84,6 +86,7 @@ function DeviceLiveCard({
   active: boolean
   onSelect: () => void
 }) {
+  const { t } = useLanguage()
   const reading = device.latestReading
   const stale = device.status !== 'online'
   return (
@@ -97,9 +100,9 @@ function DeviceLiveCard({
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="truncate text-xs font-semibold text-ink group-hover:text-accent">{device.name}</p>
+           <p className="truncate text-xs font-semibold text-ink group-hover:text-accent">{t(device.name)}</p>
           <p className="mt-0.5 truncate font-mono text-[10px] text-ink-faint">
-            {device.deviceId} · {device.facilityName ?? 'Unassigned'}
+             {device.deviceId} · {device.facilityName ? t(device.facilityName) : t('Unassigned')}
           </p>
         </div>
         <DeviceStatusBadge status={device.status} />
@@ -107,7 +110,7 @@ function DeviceLiveCard({
 
       <div className="mt-3 flex items-end justify-between gap-2">
         <div>
-          <p className="label-caps">Raw ADC</p>
+           <p className="label-caps">{t('Raw ADC')}</p>
           <p
             className={cn(
               'mono-readout mt-1 text-2xl font-semibold leading-none',
@@ -120,9 +123,9 @@ function DeviceLiveCard({
           </p>
         </div>
         <div className="text-right">
-          <p className="label-caps">Voltage</p>
+           <p className="label-caps">{t('Voltage')}</p>
           <p className="mt-1 font-mono text-xs text-ink-muted">{fmtVoltage(reading?.voltage ?? null)}</p>
-          <p className="mt-1 text-[9px] text-ink-faint">{fmtRelative(reading?.timestamp)}</p>
+           <p className="mt-1 text-[9px] text-ink-faint">{t(fmtRelative(reading?.timestamp))}</p>
         </div>
       </div>
 
@@ -143,7 +146,7 @@ function DeviceLiveCard({
         {stale ? (
           <Badge variant="muted">
             {device.status === 'offline' ? <WifiOff className="h-3 w-3" /> : <CircleSlash className="h-3 w-3" />}
-            {device.status === 'offline' ? 'No heartbeat' : 'Stale'}
+             {device.status === 'offline' ? t('No heartbeat') : t('Stale')}
           </Badge>
         ) : null}
       </div>
@@ -152,7 +155,8 @@ function DeviceLiveCard({
 }
 
 export default function LiveMonitoringPage() {
-  useDocumentTitle('Live monitoring')
+  const { t } = useLanguage()
+  useDocumentTitle(t('Live monitoring'))
   const workspace = useWorkspace()
   const { mode } = useSystemMode()
   const queryClient = useQueryClient()
@@ -211,20 +215,20 @@ export default function LiveMonitoringPage() {
             <Select value={facilityId} onValueChange={setFacilityId}>
               <SelectTrigger className="w-[190px]">
                 <Building2 className="mr-1 h-3.5 w-3.5 text-ink-faint" />
-                <SelectValue placeholder="All facilities" />
+                 <SelectValue placeholder={t('All facilities')} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All facilities</SelectItem>
+                 <SelectItem value="all">{t('All facilities')}</SelectItem>
                 {workspace.facilities.map((facility) => (
                   <SelectItem key={facility.id} value={facility.id}>
-                    {facility.name}
+                     {t(facility.name)}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
             <Badge variant={mode === 'demo' ? 'warning' : mode === 'live' ? 'safe' : 'danger'}>
               <StatusDot tone={mode === 'demo' ? 'warning' : mode === 'live' ? 'safe' : 'danger'} pulse />
-              {mode === 'demo' ? 'Simulated feed' : mode === 'live' ? 'Live feed' : 'Disconnected'}
+               {mode === 'demo' ? t('Simulated feed') : mode === 'live' ? t('Live feed') : t('Disconnected')}
             </Badge>
           </>
         }
@@ -243,7 +247,7 @@ export default function LiveMonitoringPage() {
           <div key={item.label} className="rounded-md border border-border bg-surface px-3 py-2.5">
             <div className="flex items-center gap-1.5">
               <item.icon className={cn('h-3 w-3', item.tone)} />
-              <p className="label-caps">{item.label}</p>
+               <p className="label-caps">{t(item.label)}</p>
             </div>
             <p className={cn('mono-readout mt-1 text-lg font-semibold', item.tone)}>{item.value}</p>
           </div>
@@ -257,7 +261,7 @@ export default function LiveMonitoringPage() {
           description="Register a device or select another facility. The simulator only publishes for registered devices."
           action={
             <Button asChild>
-              <Link to="/app/devices">Register device</Link>
+               <Link to="/app/devices">{t('Register device')}</Link>
             </Button>
           }
         />
@@ -278,9 +282,9 @@ export default function LiveMonitoringPage() {
             <Card>
               <CardHeader className="flex-row items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <CardTitle className="truncate">{selected?.name ?? 'Select a device'}</CardTitle>
+                   <CardTitle className="truncate">{selected ? t(selected.name) : t('Select a device')}</CardTitle>
                   <p className="mt-1 font-mono text-[10px] text-ink-faint">
-                    {selected?.deviceId} · {selected?.location || 'No location recorded'}
+                      {selected?.deviceId} · {selected?.location ? t(selected.location) : t('No location recorded')}
                   </p>
                 </div>
                 {selected ? <DeviceStatusBadge status={selected.status} /> : null}
@@ -290,7 +294,7 @@ export default function LiveMonitoringPage() {
                   <>
                     <div className="grid grid-cols-2 gap-px overflow-hidden rounded border border-border bg-border">
                       <div className="bg-surface px-3 py-2.5">
-                        <p className="label-caps">Raw ADC</p>
+                         <p className="label-caps">{t('Raw ADC')}</p>
                         <p
                           className={cn(
                             'mono-readout mt-1 text-xl font-semibold',
@@ -302,36 +306,35 @@ export default function LiveMonitoringPage() {
                         </p>
                       </div>
                       <div className="bg-surface px-3 py-2.5">
-                        <p className="label-caps">Voltage</p>
+                         <p className="label-caps">{t('Voltage')}</p>
                         <p className="mono-readout mt-1 text-xl font-semibold">
                           {fmtVoltage(latest?.voltage ?? null)}
                         </p>
                       </div>
                       <div className="bg-surface px-3 py-2.5">
-                        <p className="label-caps">Estimated ppm</p>
+                         <p className="label-caps">{t('Estimated ppm')}</p>
                         <p className="mt-1 font-mono text-xs text-ink-muted">
                           {latest?.estimatedPpm !== null && latest?.estimatedPpm !== undefined
                             ? `${latest.estimatedPpm} ppm`
-                            : 'Not calibrated'}
+                             : t('Not calibrated')}
                         </p>
                       </div>
                       <div className="bg-surface px-3 py-2.5">
-                        <p className="label-caps">Last sample</p>
+                         <p className="label-caps">{t('Last sample')}</p>
                         <p className="mt-1 font-mono text-xs text-ink-muted">
                           {latest ? fmtTime(latest.timestamp) : '—'}
                         </p>
-                        <p className="text-[9px] text-ink-faint">{fmtRelative(latest?.timestamp)}</p>
+                         <p className="text-[9px] text-ink-faint">{t(fmtRelative(latest?.timestamp))}</p>
                       </div>
                     </div>
 
                     {latest && latest.calibrationStatus !== 'calibrated' ? (
                       <div className="rounded border border-warn/25 bg-warn/[0.06] px-3 py-2">
                         <p className="text-[10px] font-medium uppercase tracking-label text-warn">
-                          Raw Sensor Reading — Not Calibrated
+                           {t('Raw Sensor Reading — Not Calibrated')}
                         </p>
                         <p className="mt-0.5 text-[10px] leading-relaxed text-ink-faint">
-                          ppm is intentionally not estimated. Calibrate against a reference instrument for this
-                          installation before using concentration values.
+                           {t('ppm is intentionally not estimated. Calibrate against a reference instrument for this installation before using concentration values.')}
                         </p>
                       </div>
                     ) : null}
@@ -359,7 +362,7 @@ export default function LiveMonitoringPage() {
 
                     <div className="rounded border border-border bg-surface-deep/40 p-3">
                       <div className="flex items-center justify-between">
-                        <p className="label-caps">Sensor health</p>
+                         <p className="label-caps">{t('Sensor health')}</p>
                         <Badge
                           variant={
                             health?.state === 'healthy'
@@ -369,10 +372,10 @@ export default function LiveMonitoringPage() {
                                 : 'warning'
                           }
                         >
-                          {health?.label}
+                           {health ? t(health.label) : t('Unknown')}
                         </Badge>
                       </div>
-                      <p className="mt-1.5 text-[10px] leading-relaxed text-ink-faint">{health?.detail}</p>
+                       <p className="mt-1.5 text-[10px] leading-relaxed text-ink-faint">{health ? t(health.detail) : null}</p>
                     </div>
 
                     <div className="grid grid-cols-2 gap-2 text-[10px] text-ink-faint">
@@ -380,24 +383,24 @@ export default function LiveMonitoringPage() {
                         <Thermometer className="h-3 w-3" />
                         {latest?.temperature !== null && latest?.temperature !== undefined
                           ? `${latest.temperature} °C`
-                          : 'No temperature'}
+                           : t('No temperature')}
                       </div>
                       <div className="flex items-center gap-1.5">
                         <Gauge className="h-3 w-3" />
-                        Interval {selected.sampleIntervalSeconds}s
+                         {t('Interval {{seconds}}s', { seconds: selected.sampleIntervalSeconds })}
                       </div>
                     </div>
 
                     <div className="flex gap-2">
                       <Button asChild variant="secondary" className="flex-1" size="sm">
                         <Link to={`/app/devices/${selected.id}`}>
-                          Device detail <ArrowRight />
+                           {t('Device detail')} <ArrowRight />
                         </Link>
                       </Button>
                       <Button
                         variant="ghost"
                         size="icon-sm"
-                        aria-label="Refresh readings"
+                         aria-label={t('Refresh readings')}
                         onClick={() => {
                           void queryClient.invalidateQueries({ queryKey: ['latest-readings'] })
                           void queryClient.invalidateQueries({ queryKey: ['readings'] })
@@ -408,7 +411,7 @@ export default function LiveMonitoringPage() {
                     </div>
                   </>
                 ) : (
-                  <p className="py-10 text-center text-xs text-ink-faint">Select a device card to inspect it.</p>
+                   <p className="py-10 text-center text-xs text-ink-faint">{t('Select a device card to inspect it.')}</p>
                 )}
               </CardContent>
             </Card>

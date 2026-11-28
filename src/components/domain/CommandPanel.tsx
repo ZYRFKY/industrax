@@ -28,6 +28,7 @@ import { ConfirmDialog } from './ConfirmDialog'
 import { useCommandLogs, useCommands, usePermissions } from '@/hooks/useWorkspace'
 import { useAuth } from '@/providers/AuthProvider'
 import { useToast } from '@/providers/ToastProvider'
+import { useLanguage } from '@/providers/LanguageProvider'
 import { iotService } from '@/iot'
 import { COMMAND_DEFINITIONS } from '@/lib/constants'
 import { canIssueCommand } from '@/lib/commands'
@@ -53,6 +54,7 @@ export function CommandPanel({
   const { profile } = useAuth()
   const { can } = usePermissions()
   const { toast } = useToast()
+  const { t } = useLanguage()
   const queryClient = useQueryClient()
   const { data: commands = [], isLoading } = useCommands(device.id)
 
@@ -85,11 +87,11 @@ export function CommandPanel({
     },
     onSuccess: (command) => {
       toast({
-        title: 'Command queued',
-        description:
-          command.status === 'failed'
-            ? command.failureReason ?? 'The command could not be published.'
-            : 'Awaiting device acknowledgment. It is not marked executed until the device confirms.',
+         title: t('Command queued'),
+         description:
+           command.status === 'failed'
+             ? command.failureReason ?? t('The command could not be published.')
+             : t('Awaiting device acknowledgment. It is not marked executed until the device confirms.'),
         variant: command.status === 'failed' ? 'danger' : 'success',
       })
       void queryClient.invalidateQueries({ queryKey: ['commands'] })
@@ -100,8 +102,8 @@ export function CommandPanel({
     },
     onError: (error) =>
       toast({
-        title: 'Command rejected',
-        description: error instanceof Error ? error.message : 'Unexpected error.',
+         title: t('Command rejected'),
+         description: error instanceof Error ? t(error.message) : t('Unexpected error.'),
         variant: 'danger',
       }),
   })
@@ -129,8 +131,7 @@ export function CommandPanel({
           <div className="flex items-start gap-2 rounded border border-border bg-surface-deep/40 p-3">
             <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-faint" />
             <p className="text-[11px] leading-relaxed text-ink-muted">
-              Your role does not include command authorization. Approved commands are limited to non-safety
-              auxiliary equipment.
+               {t('Your role does not include command authorization. Approved commands are limited to non-safety auxiliary equipment.')}
             </p>
           </div>
         </CardContent>
@@ -146,11 +147,11 @@ export function CommandPanel({
             <div>
               <CardTitle>Remote operations</CardTitle>
               <p className="mt-1 text-2xs text-ink-faint">
-                Approved non-safety actuators and diagnostics. Every command is audited.
+                 {t('Approved non-safety actuators and diagnostics. Every command is audited.')}
               </p>
             </div>
             <Badge variant="outline">
-              <ShieldAlert className="h-3 w-3" /> Non-safety only
+               <ShieldAlert className="h-3 w-3" /> {t('Non-safety only')}
             </Badge>
           </div>
         </CardHeader>
@@ -158,9 +159,7 @@ export function CommandPanel({
           <div className="flex items-start gap-2 rounded border border-danger/20 bg-danger/[0.05] p-3">
             <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-danger" />
             <p className="text-[10px] leading-relaxed text-ink-muted">
-              Emergency shutdown, fire suppression, safety ventilation and alarm silencing are blocked by
-              policy and must remain on independent hardware. A command is never shown as executed before a
-              device acknowledgment.
+               {t('Emergency shutdown, fire suppression, safety ventilation and alarm silencing are blocked by policy and must remain on independent hardware. A command is never shown as executed before a device acknowledgment.')}
             </p>
           </div>
 
@@ -168,8 +167,7 @@ export function CommandPanel({
             <div className="flex items-start gap-2 rounded border border-warn/25 bg-warn/[0.06] p-3">
               <Clock3 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warn" />
               <p className="text-[10px] leading-relaxed text-ink-muted">
-                Device is offline. Commands will be published but will time out without a device
-                acknowledgment.
+                 {t('Device is offline. Commands will be published but will time out without a device acknowledgment.')}
               </p>
             </div>
           ) : null}
@@ -184,7 +182,7 @@ export function CommandPanel({
                 <SelectContent>
                   {available.map((name) => (
                     <SelectItem key={name} value={name}>
-                      {COMMAND_DEFINITIONS[name].label}
+                       {t(COMMAND_DEFINITIONS[name].label)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -199,7 +197,7 @@ export function CommandPanel({
                 <SelectContent>
                   {definition.values.map((entry) => (
                     <SelectItem key={entry} value={entry}>
-                      {entry}
+                       {t(entry)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -209,10 +207,10 @@ export function CommandPanel({
 
           <div className="rounded border border-border bg-surface-deep/40 p-3">
             <div className="flex items-center gap-2">
-              <Badge variant="muted">{definition.safetyClass.replace('_', ' ')}</Badge>
-              {definition.requiresConfirmation ? <Badge variant="warning">Confirmation required</Badge> : null}
+             <Badge variant="muted">{t(definition.safetyClass.replace('_', ' '))}</Badge>
+             {definition.requiresConfirmation ? <Badge variant="warning">Confirmation required</Badge> : null}
             </div>
-            <p className="mt-2 text-[11px] leading-relaxed text-ink-muted">{definition.description}</p>
+             <p className="mt-2 text-[11px] leading-relaxed text-ink-muted">{t(definition.description)}</p>
             <p className="mt-2 font-mono text-[9px] text-ink-faint">
               topic: industrax/{profile?.organizationId}/device/{device.deviceId}/commands
             </p>
@@ -220,7 +218,7 @@ export function CommandPanel({
 
           <Button onClick={submit} disabled={!allowed || mutation.isPending} className="w-full">
             <Send />
-            {mutation.isPending ? 'Publishing…' : 'Publish command'}
+             {mutation.isPending ? t('Publishing…') : t('Publish command')}
           </Button>
         </CardContent>
       </Card>
@@ -229,13 +227,13 @@ export function CommandPanel({
         <CardHeader className="flex-row items-center justify-between">
           <div>
             <CardTitle>Command history</CardTitle>
-            <p className="mt-1 text-2xs text-ink-faint">Pending → sent → acknowledged → executed</p>
+           <p className="mt-1 text-2xs text-ink-faint">{t('Pending → sent → acknowledged → executed')}</p>
           </div>
           <Terminal className="h-3.5 w-3.5 text-ink-faint" />
         </CardHeader>
         <CardContent className="px-0 pb-0 pt-0">
           {isLoading ? (
-            <p className="px-4 py-8 text-center text-xs text-ink-faint">Loading commands…</p>
+             <p className="px-4 py-8 text-center text-xs text-ink-faint">{t('Loading commands…')}</p>
           ) : commands.length === 0 ? (
             <EmptyState
               compact
@@ -262,7 +260,7 @@ export function CommandPanel({
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="text-xs font-medium text-ink">
-                            {COMMAND_DEFINITIONS[command.command]?.label ?? command.command}
+                             {t(COMMAND_DEFINITIONS[command.command]?.label ?? command.command)}
                           </span>
                           <Badge variant="muted" className="font-mono normal-case tracking-normal">
                             {command.value}
@@ -270,7 +268,7 @@ export function CommandPanel({
                           <CommandStatusBadge status={command.status} />
                         </div>
                         <p className="mt-1 text-[10px] text-ink-faint">
-                          {command.requestedByName} · {fmtRelative(command.timestamp)}
+                           {command.requestedByName} · {t(fmtRelative(command.timestamp))}
                         </p>
                       </div>
                       <span className="hidden shrink-0 font-mono text-[9px] text-ink-faint sm:block">
@@ -289,9 +287,9 @@ export function CommandPanel({
       <ConfirmDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
-        title={`Confirm ${definition.label.toLowerCase()}`}
-        description={`${definition.description} This will publish “${value}” to ${device.deviceId}. Execution is only confirmed after the device acknowledges.`}
-        confirmLabel="Publish command"
+         title={t('Confirm {{command}}', { command: t(definition.label).toLowerCase() })}
+         description={`${t(definition.description)} ${t('This will publish “{{value}}” to {{device}}. Execution is only confirmed after the device acknowledges.', { value, device: device.deviceId })}`}
+         confirmLabel={t('Publish command')}
         tone={definition.safetyClass === 'maintenance' ? 'warning' : 'default'}
         pending={mutation.isPending}
         onConfirm={() => mutation.mutate()}
@@ -299,8 +297,7 @@ export function CommandPanel({
         <div className="flex items-start gap-2 rounded border border-border bg-surface-deep/40 p-3">
           <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
           <p className="text-[10px] leading-relaxed text-ink-faint">
-            Local safety logic continues to run independently. This command does not disable alarms,
-            interlocks or emergency ventilation.
+             {t('Local safety logic continues to run independently. This command does not disable alarms, interlocks or emergency ventilation.')}
           </p>
         </div>
       </ConfirmDialog>
@@ -310,12 +307,13 @@ export function CommandPanel({
 
 function CommandLogList({ commandId }: { commandId: string }) {
   const { data: logs = [], isLoading } = useCommandLogs(commandId)
+  const { t } = useLanguage()
   return (
     <div className="border-t border-border/60 bg-surface-deep/40 px-4 py-3 pl-10">
       {isLoading ? (
-        <p className="text-[10px] text-ink-faint">Loading lifecycle…</p>
+         <p className="text-[10px] text-ink-faint">{t('Loading lifecycle…')}</p>
       ) : logs.length === 0 ? (
-        <p className="text-[10px] text-ink-faint">No lifecycle events recorded yet.</p>
+         <p className="text-[10px] text-ink-faint">{t('No lifecycle events recorded yet.')}</p>
       ) : (
         <ol className="space-y-2">
           {logs.map((log) => (
@@ -326,10 +324,10 @@ function CommandLogList({ commandId }: { commandId: string }) {
               />
               <div className="min-w-0">
                 <p className={cn('text-[10px] leading-relaxed', log.level === 'error' ? 'text-danger' : 'text-ink-muted')}>
-                  {log.message}
+                   {t(log.message)}
                 </p>
                 <p className="text-[9px] text-ink-faint">
-                  {log.actor} · {fmtDateTime(log.at)}
+                   {t(log.actor)} · {fmtDateTime(log.at)}
                 </p>
               </div>
             </li>

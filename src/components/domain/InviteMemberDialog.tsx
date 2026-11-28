@@ -24,6 +24,7 @@ import {
 import { FormField } from '@/components/forms/Fields'
 import { useAuth } from '@/providers/AuthProvider'
 import { useToast } from '@/providers/ToastProvider'
+import { useLanguage } from '@/providers/LanguageProvider'
 import { repository, isDemoMode } from '@/iot'
 import { recordActivity } from '@/lib/audit'
 import { ROLE_DESCRIPTION, ROLE_LABEL } from '@/lib/constants'
@@ -43,6 +44,7 @@ const DEFAULTS: FormValues = { fullName: '', email: '', jobTitle: '', role: 'OPE
 export function InviteMemberDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const { profile } = useAuth()
   const { toast } = useToast()
+  const { t } = useLanguage()
   const queryClient = useQueryClient()
 
   const {
@@ -78,10 +80,10 @@ export function InviteMemberDialog({ open, onOpenChange }: { open: boolean; onOp
     },
     onSuccess: (member) => {
       toast({
-        title: 'Invitation created',
-        description: isDemoMode
-          ? `${member.email} is listed as invited. Demo mode does not send external email.`
-          : `An invitation email is being delivered to ${member.email}.`,
+         title: t('Invitation created'),
+         description: isDemoMode
+           ? t('{{email}} is listed as invited. Demo mode does not send external email.', { email: member.email })
+           : t('An invitation email is being delivered to {{email}}.', { email: member.email }),
         variant: 'success',
       })
       void queryClient.invalidateQueries({ queryKey: ['members'] })
@@ -89,8 +91,8 @@ export function InviteMemberDialog({ open, onOpenChange }: { open: boolean; onOp
     },
     onError: (error) =>
       toast({
-        title: 'Unable to invite member',
-        description: error instanceof Error ? error.message : 'Unexpected error.',
+         title: t('Unable to invite member'),
+         description: error instanceof Error ? t(error.message) : t('Unexpected error.'),
         variant: 'danger',
       }),
   })
@@ -108,8 +110,7 @@ export function InviteMemberDialog({ open, onOpenChange }: { open: boolean; onOp
             <div>
               <DialogTitle>Invite team member</DialogTitle>
               <DialogDescription>
-                Invitations are scoped to this organization. Roles are enforced by database row-level security,
-                not only by the interface.
+                 {t('Invitations are scoped to this organization. Roles are enforced by database row-level security, not only by the interface.')}
               </DialogDescription>
             </div>
           </div>
@@ -121,11 +122,11 @@ export function InviteMemberDialog({ open, onOpenChange }: { open: boolean; onOp
               <Input id="invite-name" placeholder="Lena Fischer" {...register('fullName')} />
             </FormField>
             <FormField label="Job title" htmlFor="invite-title" hint="Optional" error={errors.jobTitle?.message}>
-              <Input id="invite-title" placeholder="Shift Supervisor" {...register('jobTitle')} />
+               <Input id="invite-title" placeholder={t('Shift Supervisor')} {...register('jobTitle')} />
             </FormField>
           </div>
           <FormField label="Work email" htmlFor="invite-email" error={errors.email?.message}>
-            <Input id="invite-email" type="email" placeholder="lena@company.com" {...register('email')} />
+             <Input id="invite-email" type="email" placeholder={t('lena@company.com')} {...register('email')} />
           </FormField>
           <FormField label="Role" htmlFor="invite-role" error={errors.role?.message}>
             <Select value={role} onValueChange={(value) => setValue('role', value as FormValues['role'])}>
@@ -147,8 +148,8 @@ export function InviteMemberDialog({ open, onOpenChange }: { open: boolean; onOp
             <Mail className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-faint" />
             <p className="text-[10px] leading-relaxed text-ink-faint">
               {isDemoMode
-                ? 'Demo mode records the invitation locally. No email is sent and no external account is created.'
-                : 'The invitation email is sent by a server-side function. The service role key never reaches the browser.'}
+                 ? t('Demo mode records the invitation locally. No email is sent and no external account is created.')
+                 : t('The invitation email is sent by a server-side function. The service role key never reaches the browser.')}
             </p>
           </div>
 

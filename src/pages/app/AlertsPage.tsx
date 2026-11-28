@@ -37,6 +37,7 @@ import { fmtAdc, fmtDateTime, fmtRelative } from '@/lib/format'
 import { downloadBlob } from '@/lib/utils'
 import type { Alert, AlertStatus } from '@/lib/types'
 import { cn } from '@/lib/utils'
+import { useLanguage } from '@/providers/LanguageProvider'
 
 type StatusFilter = 'active' | 'new' | 'acknowledged' | 'resolved' | 'all'
 
@@ -55,7 +56,8 @@ function alertMatchesStatus(alert: Alert, filter: StatusFilter) {
 }
 
 export default function AlertsPage() {
-  useDocumentTitle('Alert center')
+  const { t } = useLanguage()
+  useDocumentTitle(t('Alert center'))
   const workspace = useWorkspace()
   const { can } = usePermissions()
   const [params, setParams] = useSearchParams()
@@ -153,7 +155,7 @@ export default function AlertsPage() {
         description="Gas, stale-data, sensor-fault and connectivity alerts. Acknowledgment is not resolution, and falling readings never auto-close an incident."
         actions={
           <Button variant="secondary" size="sm" onClick={exportCsv}>
-            <Download /> Export CSV
+             <Download /> {t('Export CSV')}
           </Button>
         }
       />
@@ -199,7 +201,7 @@ export default function AlertsPage() {
                       : 'border-border text-ink-muted hover:text-ink',
                   )}
                 >
-                  {tab.label}
+                   {t(tab.label)}
                 </button>
               ))}
             </div>
@@ -209,44 +211,44 @@ export default function AlertsPage() {
                 <Input
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search alerts…"
+                   placeholder={t('Search alerts…')}
                   className="pl-8 xl:w-[190px]"
-                  aria-label="Search alerts"
+                   aria-label={t('Search alerts')}
                 />
               </div>
               <Select value={severity} onValueChange={setSeverity}>
                 <SelectTrigger className="xl:w-[130px]">
-                  <SelectValue placeholder="Severity" />
+                   <SelectValue placeholder={t('Severity')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">Any severity</SelectItem>
-                  <SelectItem value="critical">Critical</SelectItem>
-                  <SelectItem value="warning">Warning</SelectItem>
-                  <SelectItem value="info">Info</SelectItem>
+                   <SelectItem value="all">{t('Any severity')}</SelectItem>
+                   <SelectItem value="critical">{t('Critical')}</SelectItem>
+                   <SelectItem value="warning">{t('Warning')}</SelectItem>
+                   <SelectItem value="info">{t('Info')}</SelectItem>
                 </SelectContent>
               </Select>
               <Select value={type} onValueChange={setType}>
                 <SelectTrigger className="xl:w-[150px]">
-                  <SelectValue placeholder="Type" />
+                   <SelectValue placeholder={t('Type')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">Any type</SelectItem>
+                   <SelectItem value="all">{t('Any type')}</SelectItem>
                   {Object.entries(ALERT_TYPE_LABEL).map(([value, label]) => (
                     <SelectItem key={value} value={value}>
-                      {label}
+                       {t(label)}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
               <Select value={facilityId} onValueChange={setFacilityId}>
                 <SelectTrigger className="xl:w-[160px]">
-                  <SelectValue placeholder="Facility" />
+                   <SelectValue placeholder={t('Facility')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All facilities</SelectItem>
+                   <SelectItem value="all">{t('All facilities')}</SelectItem>
                   {workspace.facilities.map((facility) => (
                     <SelectItem key={facility.id} value={facility.id}>
-                      {facility.name}
+                      {t(facility.name)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -261,9 +263,9 @@ export default function AlertsPage() {
           <CardHeader className="flex-row items-center justify-between border-b border-border py-3">
             <div className="flex items-center gap-2">
               <Filter className="h-3.5 w-3.5 text-ink-faint" />
-              <CardTitle>{filtered.length} alerts</CardTitle>
+             <CardTitle>{filtered.length} {t('alerts')}</CardTitle>
             </div>
-            <span className="text-[10px] text-ink-faint">Newest first</span>
+             <span className="text-[10px] text-ink-faint">{t('Newest first')}</span>
           </CardHeader>
           <CardContent className="max-h-[720px] overflow-y-auto p-0">
             {filtered.length === 0 ? (
@@ -306,19 +308,19 @@ export default function AlertsPage() {
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="flex items-start justify-between gap-2">
-                        <span className="line-clamp-1 text-xs font-medium text-ink">{alert.title}</span>
+                         <span className="line-clamp-1 text-xs font-medium text-ink">{t(alert.title)}</span>
                         <SeverityBadge severity={alert.severity} />
                       </span>
                       <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-ink-faint">
-                        <span>{ALERT_TYPE_LABEL[alert.type]}</span>
+                         <span>{t(ALERT_TYPE_LABEL[alert.type])}</span>
                         {device ? (
                           <>
                             <span className="text-border-strong">·</span>
-                            <span className="truncate">{device.name}</span>
+                            <span className="truncate">{t(device.name)}</span>
                           </>
                         ) : null}
                         <span className="text-border-strong">·</span>
-                        <span className="font-mono">{fmtRelative(alert.createdAt)}</span>
+                         <span className="font-mono">{t(fmtRelative(alert.createdAt))}</span>
                       </span>
                       <span className="mt-1.5 flex items-center gap-1.5">
                         <AlertStatusBadge status={alert.status} />
@@ -347,44 +349,44 @@ export default function AlertsPage() {
                       <AlertStatusBadge status={selected.status} />
                       <SourceBadge source={selected.source === 'system' ? 'hardware' : selected.source} />
                     </div>
-                    <CardTitle className="mt-2 leading-snug">{selected.title}</CardTitle>
+                     <CardTitle className="mt-2 leading-snug">{t(selected.title)}</CardTitle>
                     <p className="mt-1 text-[10px] text-ink-faint">
-                      {ALERT_TYPE_LABEL[selected.type]} · detected {fmtDateTime(selected.createdAt)}
+                       {t(ALERT_TYPE_LABEL[selected.type])} · {t('detected')} {fmtDateTime(selected.createdAt)}
                     </p>
                   </div>
                 </div>
               </CardHeader>
               <CardContent className="space-y-4 pt-4">
-                <p className="text-[11px] leading-relaxed text-ink-muted">{selected.message}</p>
+                 <p className="text-[11px] leading-relaxed text-ink-muted">{t(selected.message)}</p>
 
                 <div className="grid grid-cols-2 gap-px overflow-hidden rounded border border-border bg-border">
                   <div className="bg-surface px-3 py-2.5">
-                    <p className="label-caps">Reading</p>
+                     <p className="label-caps">{t('Reading')}</p>
                     <p className="mono-readout mt-1 text-sm font-semibold">
                       {selected.readingValue !== null ? `${fmtAdc(selected.readingValue)} ADC` : '—'}
                     </p>
                   </div>
                   <div className="bg-surface px-3 py-2.5">
-                    <p className="label-caps">Threshold</p>
+                     <p className="label-caps">{t('Threshold')}</p>
                     <p className="mono-readout mt-1 text-sm font-semibold">
                       {selected.thresholdValue !== null ? `${fmtAdc(selected.thresholdValue)} ADC` : '—'}
                     </p>
                   </div>
                   <div className="bg-surface px-3 py-2.5">
-                    <p className="label-caps">Device</p>
+                     <p className="label-caps">{t('Device')}</p>
                     {selectedDevice ? (
                       <Link
                         to={`/app/devices/${selectedDevice.id}`}
                         className="mt-1 flex items-center gap-1 text-[10px] font-medium text-accent hover:underline"
                       >
-                        {selectedDevice.name} <ArrowRight className="h-2.5 w-2.5" />
+                        {t(selectedDevice.name)} <ArrowRight className="h-2.5 w-2.5" />
                       </Link>
                     ) : (
-                      <p className="mt-1 text-[10px] text-ink-faint">Unassigned</p>
+                       <p className="mt-1 text-[10px] text-ink-faint">{t('Unassigned')}</p>
                     )}
                   </div>
                   <div className="bg-surface px-3 py-2.5">
-                    <p className="label-caps">Gas state now</p>
+                     <p className="label-caps">{t('Gas state now')}</p>
                     <div className="mt-1">
                       <ConditionBadge condition={selectedDevice?.latestReading?.status ?? 'unknown'} />
                     </div>
@@ -396,8 +398,8 @@ export default function AlertsPage() {
                     <CalibrationBadge status={selectedDevice.calibration.status} />
                     <span className="text-[10px] text-ink-faint">
                       {selectedDevice.calibration.status === 'calibrated'
-                        ? 'Calibrated estimate available'
-                        : 'Raw Sensor Reading — Not Calibrated'}
+                         ? t('Calibrated estimate available')
+                         : t('Raw Sensor Reading — Not Calibrated')}
                     </span>
                   </div>
                 ) : null}
@@ -405,7 +407,7 @@ export default function AlertsPage() {
                 <div className="flex flex-wrap gap-2">
                   {selected.status === 'new' && can('alert.acknowledge') ? (
                     <Button size="sm" onClick={() => setAction({ alert: selected, action: 'acknowledge' })}>
-                      <Eye /> Acknowledge
+                       <Eye /> {t('Acknowledge')}
                     </Button>
                   ) : null}
                   {selected.status !== 'resolved' && can('alert.resolve') ? (
@@ -414,46 +416,46 @@ export default function AlertsPage() {
                       variant={selected.status === 'new' ? 'secondary' : 'default'}
                       onClick={() => setAction({ alert: selected, action: 'resolve' })}
                     >
-                      <CheckCircle2 /> Resolve
+                       <CheckCircle2 /> {t('Resolve')}
                     </Button>
                   ) : null}
                   {selectedIncident ? (
                     <Button asChild size="sm" variant="secondary">
                       <Link to={`/app/incidents/${selectedIncident.id}`}>
-                        <ShieldAlert /> Open incident
+                         <ShieldAlert /> {t('Open incident')}
                       </Link>
                     </Button>
                   ) : null}
                   {selected.status === 'resolved' ? (
                     <Badge variant="safe" className="h-8 px-3">
-                      <CheckCircle2 className="h-3 w-3" /> Resolved by {selected.resolvedBy ?? 'operator'}
+                       <CheckCircle2 className="h-3 w-3" /> {t('Resolved by')} {selected.resolvedBy ?? t('operator')}
                     </Badge>
                   ) : null}
                 </div>
 
                 <div className="rounded border border-border bg-surface-deep/40 p-3 text-[10px]">
                   <div className="flex justify-between gap-3">
-                    <span className="text-ink-faint">Acknowledged</span>
+                     <span className="text-ink-faint">{t('Acknowledged')}</span>
                     <span className="text-right font-mono text-ink">
-                      {selected.acknowledgedAt ? `${selected.acknowledgedBy} · ${fmtDateTime(selected.acknowledgedAt)}` : 'Not acknowledged'}
+                       {selected.acknowledgedAt ? `${selected.acknowledgedBy} · ${fmtDateTime(selected.acknowledgedAt)}` : t('Not acknowledged')}
                     </span>
                   </div>
                   <div className="mt-1.5 flex justify-between gap-3">
-                    <span className="text-ink-faint">Resolved</span>
+                     <span className="text-ink-faint">{t('Resolved')}</span>
                     <span className="text-right font-mono text-ink">
-                      {selected.resolvedAt ? `${selected.resolvedBy} · ${fmtDateTime(selected.resolvedAt)}` : 'Open'}
+                       {selected.resolvedAt ? `${selected.resolvedBy} · ${fmtDateTime(selected.resolvedAt)}` : t('Open')}
                     </span>
                   </div>
                 </div>
 
                 <div>
                   <div className="mb-2 flex items-center justify-between">
-                    <p className="label-caps">Operator notes</p>
+                     <p className="label-caps">{t('Operator notes')}</p>
                     <Badge variant="muted">{selected.notes.length}</Badge>
                   </div>
                   {selected.notes.length === 0 ? (
                     <p className="rounded border border-dashed border-border px-3 py-3 text-[10px] text-ink-faint">
-                      No notes recorded. Notes are added when acknowledging or resolving.
+                       {t('No notes recorded. Notes are added when acknowledging or resolving.')}
                     </p>
                   ) : (
                     <ol className="space-y-2.5">
@@ -461,9 +463,9 @@ export default function AlertsPage() {
                         .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
                         .map((note) => (
                           <li key={note.id} className="rounded border border-border bg-surface-deep/40 p-2.5">
-                            <p className="text-[10px] leading-relaxed text-ink-muted">{note.body}</p>
+                             <p className="text-[10px] leading-relaxed text-ink-muted">{t(note.body)}</p>
                             <p className="mt-1 text-[9px] text-ink-faint">
-                              {note.authorName} · {fmtRelative(note.createdAt)}
+                               {note.authorName} · {t(fmtRelative(note.createdAt))}
                             </p>
                           </li>
                         ))}
@@ -474,8 +476,7 @@ export default function AlertsPage() {
                 <div className="flex items-start gap-2 rounded border border-border bg-surface-deep/40 p-3">
                   <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
                   <p className="text-[9px] leading-relaxed text-ink-faint">
-                    Resolution is an operator decision recorded in the audit trail. A reading returning to normal
-                    does not close this alert automatically.
+                     {t('Resolution is an operator decision recorded in the audit trail. A reading returning to normal does not close this alert automatically.')}
                   </p>
                 </div>
               </CardContent>

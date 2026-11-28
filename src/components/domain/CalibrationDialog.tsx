@@ -18,6 +18,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { FormField } from '@/components/forms/Fields'
 import { useAuth } from '@/providers/AuthProvider'
 import { useToast } from '@/providers/ToastProvider'
+import { useLanguage } from '@/providers/LanguageProvider'
 import { repository } from '@/iot'
 import { recordActivity } from '@/lib/audit'
 import type { Device } from '@/lib/types'
@@ -65,6 +66,7 @@ export function CalibrationDialog({
 }) {
   const { profile } = useAuth()
   const { toast } = useToast()
+  const { t } = useLanguage()
   const queryClient = useQueryClient()
 
   const {
@@ -112,9 +114,8 @@ export function CalibrationDialog({
     },
     onSuccess: () => {
       toast({
-        title: 'Calibration recorded',
-        description:
-          'ppm estimates are now enabled for this device using the recorded linear approximation. Validate before relying on them.',
+         title: t('Calibration recorded'),
+         description: t('ppm estimates are now enabled for this device using the recorded linear approximation. Validate before relying on them.'),
         variant: 'success',
       })
       void queryClient.invalidateQueries({ queryKey: ['devices'] })
@@ -123,8 +124,8 @@ export function CalibrationDialog({
     },
     onError: (error) =>
       toast({
-        title: 'Unable to record calibration',
-        description: error instanceof Error ? error.message : 'Unexpected error.',
+         title: t('Unable to record calibration'),
+         description: error instanceof Error ? t(error.message) : t('Unexpected error.'),
         variant: 'danger',
       }),
   })
@@ -140,7 +141,7 @@ export function CalibrationDialog({
             <div>
               <DialogTitle>Record calibration</DialogTitle>
               <DialogDescription>
-                {device ? `${device.name} · ${device.deviceId}` : 'Select a device first.'}
+                 {device ? `${t(device.name)} · ${device.deviceId}` : t('Select a device first.')}
               </DialogDescription>
             </div>
           </div>
@@ -169,7 +170,7 @@ export function CalibrationDialog({
             <Textarea
               id="calibrationNotes"
               rows={3}
-              placeholder="Reference instrument, gas mixture, environmental conditions, operator."
+               placeholder={t('Reference instrument, gas mixture, environmental conditions, operator.')}
               {...register('notes')}
             />
           </FormField>
@@ -177,8 +178,7 @@ export function CalibrationDialog({
           <div className="flex items-start gap-2 rounded border border-warn/25 bg-warn/[0.06] p-3">
             <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warn" />
             <p className="text-[10px] leading-relaxed text-ink-faint">
-              A single-point linear approximation does not identify gas species. The MQ-2 responds broadly to
-              combustible gases and smoke. Recalibrate when the sensor, enclosure or environment changes.
+               {t('A single-point linear approximation does not identify gas species. The MQ-2 responds broadly to combustible gases and smoke. Recalibrate when the sensor, enclosure or environment changes.')}
             </p>
           </div>
 
