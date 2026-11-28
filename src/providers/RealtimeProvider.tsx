@@ -42,8 +42,9 @@ const SCOPE_KEYS: Record<RepoScope, string[]> = {
  * Bridges repository change events into TanStack Query invalidation, boots the
  * demo transport, scopes the simulator to the signed-in organization, and
  * raises desktop toasts for newly arrived warning and danger alerts. Browser
- * sirens follow the latest gas reading status while a matching gas alert is
- * active, so they stop when telemetry returns to safe or the alert is resolved.
+ * sirens follow unresolved gas alerts, so an operator continues to hear a
+ * warning or danger until it is explicitly resolved. Connectivity and stale
+ * telemetry alerts remain visual-only.
  */
 export function RealtimeProvider({ children }: { children: ReactNode }) {
   const { profile } = useAuth()
@@ -106,33 +107,21 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     const check = async () => {
       const requestId = ++requestSequence
       try {
-        const [alerts, latestReadings] = await Promise.all([
-          repository.listAlerts(profile.organizationId!),
-          repository.latestReadings(profile.organizationId!).catch(() => null),
-        ])
+        const alerts = await repository.listAlerts(profile.organizationId!)
         if (cancelled || requestId !== requestSequence) return
-        if (latestReadings) {
-          const activeGasDeviceIds = new Set(
-            alerts
-              .filter(
-                (alert) =>
-                  alert.status !== 'resolved' &&
-                  (alert.type === 'gas_warning' || alert.type === 'gas_danger'),
-              )
-              .map((alert) => alert.deviceId)
-              .filter((deviceId): deviceId is string => Boolean(deviceId)),
-          )
-          const activeSoundLevel = latestReadings.some(
-            (reading) => reading.status === 'danger' && activeGasDeviceIds.has(reading.deviceId),
-          )
-            ? 'danger'
-            : latestReadings.some(
-                (reading) => reading.status === 'warning' && activeGasDeviceIds.has(reading.deviceId),
-              )
-              ? 'warning'
-              : null
-          alertSound.syncActiveAlert(activeSoundLevel)
-        }
+        const activeGasAlerts = alerts.filter(
+          (alert) =>
+            alert.status !== 'resolved' &&
+            (alert.type === 'gas_warning' || alert.type === 'gas_danger'),
+        )
+        const activeSoundLevel = activeGasAlerts.some(
+          (alert) => alert.type === 'gas_danger' || alert.severity === 'critical',
+        )
+          ? 'danger'
+          : activeGasAlerts.length > 0
+            ? 'warning'
+            : null
+        alertSound.syncActiveAlert(activeSoundLevel)
         const ids = new Set(alerts.map((a) => a.id))
         if (!initialisedAlerts.current) {
           seenAlerts.current = ids
