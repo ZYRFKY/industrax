@@ -62,6 +62,16 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
+    const unlockAudio = () => alertSound.unlock()
+    window.addEventListener('pointerdown', unlockAudio, { passive: true })
+    window.addEventListener('keydown', unlockAudio)
+    return () => {
+      window.removeEventListener('pointerdown', unlockAudio)
+      window.removeEventListener('keydown', unlockAudio)
+    }
+  }, [])
+
+  useEffect(() => {
     if (!profile?.organizationId) return
     if (isDemoMode) {
       void simulator.ensureRunning(profile.organizationId)

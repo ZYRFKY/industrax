@@ -14,7 +14,9 @@ let loopTimerLevel: AlertSoundLevel | null = null
 
 function readStoredPreference(): boolean {
   if (typeof window === 'undefined') return false
-  return window.localStorage.getItem(STORAGE_KEY) === 'true'
+  // Alert audio is safety-related, so it is on for new browsers. A user who
+  // explicitly disables it keeps that preference across sessions.
+  return window.localStorage.getItem(STORAGE_KEY) !== 'false'
 }
 
 function notify() {
@@ -140,14 +142,27 @@ export const alertSound = {
     notify()
 
     if (next) {
-      // This is called from a user click, which unlocks audio in browsers.
-      const audioContext = getAudioContext()
-      if (audioContext) {
-        void audioContext.resume().then(() => {
-          if (activeLevel) startLoop()
-        })
-      }
+      this.unlock()
     }
+  },
+
+  unlock() {
+    const audioContext = getAudioContext()
+    if (!audioContext) return
+    if (audioContext.state === 'running') {
+      if (enabled && activeLevel) startLoop()
+      return
+    }
+    // Must be called from a user gesture (pointer/keyboard interaction) in
+    // browsers that enforce autoplay policy.
+    void audioContext.resume().then(() => {
+      if (enabled && activeLevel) {
+        playNow(activeLevel)
+        if (loopTimer === null) startLoop()
+      }
+    }).catch(() => {
+      // Audio remains unavailable until the next user interaction.
+    })
   },
 
   syncActiveAlert(level: AlertSoundLevel | null) {
