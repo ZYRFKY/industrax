@@ -5,6 +5,7 @@ import {
   FlaskConical,
   LogOut,
   Menu,
+  Play,
   Settings,
   ShieldCheck,
   User,
@@ -43,7 +44,7 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const meta = pageMeta(location.pathname)
-  const { enabled: alertSoundEnabled, toggle: toggleAlertSound } = useAlertSound()
+  const { enabled: alertSoundEnabled, toggle: toggleAlertSound, test: testAlertSound } = useAlertSound()
   const { t } = useLanguage()
 
   const handleSignOut = async () => {
@@ -83,6 +84,16 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
           ) : null}
           <ModeBadge mode={mode} className="hidden sm:inline-flex" />
           <LanguageSwitcher />
+          <Button
+            variant="ghost"
+            size="icon"
+            className="hidden text-ink-muted hover:text-accent sm:inline-flex"
+            onClick={testAlertSound}
+            aria-label={t('Test alert sound')}
+            title={t('Test alert sound')}
+          >
+            <Play className="h-3.5 w-3.5" />
+          </Button>
           <Button
             variant="ghost"
             size="icon"

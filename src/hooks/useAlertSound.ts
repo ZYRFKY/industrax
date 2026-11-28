@@ -10,6 +10,9 @@ export function useAlertSound() {
   const toggle = useCallback(() => {
     alertSound.setEnabled(!alertSound.isEnabled())
   }, [])
+  const test = useCallback(() => {
+    alertSound.test()
+  }, [])
 
-  return { enabled, toggle }
+  return { enabled, toggle, test }
 }

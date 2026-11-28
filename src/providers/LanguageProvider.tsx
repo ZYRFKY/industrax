@@ -215,6 +215,7 @@ const ID_TRANSLATIONS: Record<string, string> = {
   'Disable alert sounds': 'Matikan suara alert',
   'Enable alert sounds': 'Nyalakan suara alert',
   'Alert sounds enabled': 'Suara alert aktif',
+  'Test alert sound': 'Uji suara alert',
   Workspace: 'Workspace',
   'Command center': 'Pusat kendali',
   'Operations overview': 'Ringkasan operasional',
